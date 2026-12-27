@@ -1,0 +1,2459 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>छत्तीसगढ़ सेवा सेतु पोर्टल — Real-Time Services Dashboard</title>
+  <style>
+    :root {
+      --bg:#f1f5f9; --surface:#ffffff; --alt:#f8fafc; --border:#e2e8f0;
+      --text:#0f172a; --muted:#475569; --light:#64748b;
+      --primary:#1d4ed8; --pdark:#1e3a8a; --psoft:#eff6ff;
+      --emerald:#059669; --esoft:#ecfdf5; --indigo:#4f46e5; --isoft:#eef2ff;
+      --amber:#d97706; --asoft:#fffbeb; --rose:#dc2626; --rsoft:#fef2f2;
+      --shadow:0 1px 3px rgba(15,23,42,.08);
+    }
+    [data-theme="dark"] {
+      --bg:#0b1120; --surface:#111827; --alt:#1e293b; --border:#334155;
+      --text:#f1f5f9; --muted:#cbd5e1; --light:#94a3b8;
+      --primary:#3b82f6; --pdark:#2563eb; --psoft:#1e3a8a44;
+      --emerald:#10b981; --esoft:#064e3b55; --indigo:#818cf8; --isoft:#312e8155;
+      --amber:#f59e0b; --asoft:#78350f44; --rose:#f87171; --rsoft:#7f1d1d44;
+      --shadow:0 2px 6px rgba(0,0,0,.35);
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Devanagari","Noto Sans",sans-serif;background:var(--bg);color:var(--text);line-height:1.45;transition:background .2s,color .2s}
+    .topbar{background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 60%,#1d4ed8 100%);color:#fff;padding:12px 20px;box-shadow:0 4px 12px rgba(15,23,42,.18);position:sticky;top:0;z-index:40}
+    .topbar-inner{max-width:1540px;margin:0 auto;display:flex;flex-direction:column;gap:9px}
+    .topbar-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+    .brand{display:flex;align-items:center;gap:11px}
+    .brand-icon{width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;border:1px solid rgba(255,255,255,.25)}
+    .brand h1{font-size:1.05rem;font-weight:700}
+    .brand p{font-size:.73rem;color:#cbd5e1}
+    .top-actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+    .top-search{padding:6px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.13);color:#fff;font-size:.79rem;width:195px;outline:none}
+    .top-search::placeholder{color:#cbd5e1}
+    .top-search:focus{background:rgba(255,255,255,.22);border-color:#fff}
+    .top-btn{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.24);padding:6px 9px;border-radius:8px;font-size:.75rem;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+    .top-btn:hover{background:rgba(255,255,255,.26)}
+    .top-btn.save-on{background:rgba(16,185,129,.25);border-color:rgba(16,185,129,.7)}
+    .top-btn.save-off{background:rgba(245,158,11,.22);border-color:rgba(245,158,11,.7)}
+    .top-btn.dirty{background:#f59e0b;color:#0f172a;border-color:#fbbf24;font-weight:800;animation:pulseSave 1.4s infinite}
+    @keyframes pulseSave{0%,100%{box-shadow:0 0 0 0 rgba(245,158,11,.5)}50%{box-shadow:0 0 0 6px rgba(245,158,11,0)}}
+    .nav-tabs{display:flex;gap:7px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+    .nav-tab-group{display:flex;gap:7px;flex-wrap:wrap}
+    .nav-tab{background:rgba(255,255,255,.12);color:#e2e8f0;border:1px solid rgba(255,255,255,.2);padding:6px 12px;border-radius:8px;font-size:.79rem;font-weight:600;cursor:pointer;transition:.15s}
+    .nav-tab:hover{background:rgba(255,255,255,.22);color:#fff}
+    .nav-tab.active{background:#fff;color:#1e3a8a;border-color:#fff}
+    .save-status-lbl{font-size:.73rem;color:#cbd5e1;font-weight:600}
+    .container{max-width:1540px;margin:0 auto;padding:15px 20px 36px}
+    .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:11px;margin-bottom:15px}
+    .kpi-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:13px 15px;box-shadow:var(--shadow);position:relative;overflow:hidden;cursor:pointer;transition:transform .15s,border-color .15s}
+    .kpi-card:hover{transform:translateY(-2px);border-color:var(--primary)}
+    .kpi-card.active-kpi{border-color:var(--primary);box-shadow:0 0 0 3px rgba(59,130,246,.22)}
+    .kpi-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--primary)}
+    .kpi-card.emerald::before{background:var(--emerald)}
+    .kpi-card.indigo::before{background:var(--indigo)}
+    .kpi-card.amber::before{background:var(--amber)}
+    .kpi-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
+    .kpi-label{font-size:.71rem;text-transform:uppercase;letter-spacing:.04em;color:var(--light);font-weight:700}
+    .kpi-click-hint{font-size:.67rem;font-weight:700;color:var(--primary);background:var(--psoft);padding:2px 7px;border-radius:999px}
+    .kpi-value{font-size:1.6rem;font-weight:800;line-height:1.15}
+    .kpi-sub{font-size:.74rem;color:var(--muted);margin-top:4px}
+    .explorer-layout{display:grid;grid-template-columns:320px 1fr;gap:15px;align-items:start}
+    @media(max-width:1050px){.explorer-layout{grid-template-columns:1fr}}
+    .panel{background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);overflow:hidden}
+    .panel-header{padding:11px 14px;border-bottom:1px solid var(--border);background:var(--alt);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+    .panel-title{font-size:.91rem;font-weight:700}
+    .dept-sidebar{position:sticky;top:114px;max-height:calc(100vh - 130px);display:flex;flex-direction:column}
+    .dept-search-wrap{padding:10px 12px;border-bottom:1px solid var(--border);background:var(--surface)}
+    .input,.select{padding:6px 10px;border:1px solid var(--border);border-radius:8px;font-size:.81rem;outline:none;background:var(--surface);color:var(--text)}
+    .input{width:100%}
+    .input:focus,.select:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(59,130,246,.15)}
+    .dept-sort-row{display:flex;gap:6px;margin-top:7px}
+    .mini-btn{flex:1;padding:5px 8px;font-size:.72rem;font-weight:600;border:1px solid var(--border);background:var(--alt);color:var(--muted);border-radius:6px;cursor:pointer}
+    .mini-btn.active{background:var(--psoft);color:var(--primary);border-color:var(--primary)}
+    .dept-list{overflow-y:auto;padding:8px;flex:1}
+    .dept-item{padding:9px 10px;border-radius:9px;cursor:pointer;border:1px solid transparent;margin-bottom:4px;transition:.14s}
+    .dept-item:hover{background:var(--alt);border-color:var(--border)}
+    .dept-item.active{background:var(--psoft);border-color:var(--primary)}
+    .dept-item-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+    .dept-name-en{font-size:.79rem;font-weight:700;line-height:1.28}
+    .dept-name-hi{font-size:.72rem;color:var(--muted);margin-top:2px}
+    .dept-count-pill{background:var(--alt);color:var(--text);border:1px solid var(--border);font-size:.7rem;font-weight:800;padding:2px 7px;border-radius:999px;white-space:nowrap}
+    .dept-item.active .dept-count-pill{background:var(--primary);color:#fff;border-color:var(--primary)}
+    .mini-bar{height:5px;background:var(--border);border-radius:999px;overflow:hidden;display:flex;margin-top:5px}
+    .mini-bar-hosted{background:var(--emerald);height:100%}
+    .mini-bar-redirect{background:var(--indigo);height:100%}
+    .dept-meta-row{display:flex;justify-content:space-between;font-size:.67rem;color:var(--light);margin-top:3px}
+    .dept-spotlight{padding:15px;border-bottom:1px solid var(--border);background:var(--surface)}
+    .spotlight-title-row{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+    .spotlight-title-row h2{font-size:1.12rem;font-weight:800}
+    .hi-sub{font-size:.86rem;color:var(--primary);font-weight:600;margin-top:2px}
+    .btn-row{display:flex;flex-wrap:wrap;gap:6px}
+    .btn{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:8px;font-size:.78rem;font-weight:600;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;text-decoration:none}
+    .btn:hover:not(:disabled){background:var(--alt)}
+    .btn:disabled{opacity:.45;cursor:not-allowed}
+    .btn-primary{background:var(--primary);color:#fff;border-color:var(--primary)}
+    .btn-primary:hover:not(:disabled){background:var(--pdark)}
+    .btn-danger{background:var(--rsoft);color:var(--rose);border-color:rgba(220,38,38,.35)}
+    .dept-stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px;margin-bottom:12px}
+    .stat-box{background:var(--alt);border:1px solid var(--border);border-radius:10px;padding:9px 11px}
+    .stat-box .lbl{font-size:.68rem;color:var(--light);font-weight:700;text-transform:uppercase}
+    .stat-box .val{font-size:1.2rem;font-weight:800;margin-top:2px}
+    .stat-box .note{font-size:.7rem;color:var(--muted);margin-top:2px}
+    .charts-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:11px}
+    .chart-card{background:var(--alt);border:1px solid var(--border);border-radius:10px;padding:11px}
+    .chart-card h4{font-size:.78rem;font-weight:700;color:var(--muted);margin-bottom:8px}
+    .toolbar{padding:10px 14px;border-bottom:1px solid var(--border);background:var(--alt);display:flex;flex-wrap:wrap;gap:7px;align-items:center;justify-content:space-between}
+    .filter-group{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+    .pill-filter{padding:5px 9px;border-radius:999px;font-size:.74rem;font-weight:600;border:1px solid var(--border);background:var(--surface);color:var(--muted);cursor:pointer}
+    .pill-filter.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+    .table-wrap{overflow-x:auto;max-height:590px;overflow-y:auto}
+    table{width:100%;border-collapse:collapse;font-size:.81rem}
+    thead th{position:sticky;top:0;background:var(--alt);color:var(--muted);font-weight:700;text-align:left;padding:8px 10px;border-bottom:2px solid var(--border);font-size:.72rem;text-transform:uppercase;letter-spacing:.03em;z-index:5;white-space:nowrap}
+    tbody td{padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:middle}
+    tbody tr:hover{background:var(--alt)}
+    .badge{display:inline-flex;align-items:center;padding:2px 7px;border-radius:999px;font-size:.7rem;font-weight:700;white-space:nowrap}
+    .badge-hosted{background:var(--esoft);color:var(--emerald);border:1px solid rgba(5,150,105,.35)}
+    .badge-redirect{background:var(--isoft);color:var(--indigo);border:1px solid rgba(79,70,229,.35)}
+    .badge-yes{background:var(--esoft);color:var(--emerald)}
+    .badge-no{background:var(--alt);color:var(--light);border:1px solid var(--border)}
+    .badge-sla{background:var(--asoft);color:var(--amber);border:1px solid rgba(217,119,6,.35)}
+    .badge-instant{background:var(--esoft);color:var(--emerald)}
+    .portal-link{display:inline-flex;align-items:center;gap:4px;color:var(--primary);text-decoration:none;font-weight:600;font-size:.74rem;padding:4px 7px;border-radius:6px;background:var(--psoft);border:1px solid rgba(59,130,246,.3);white-space:nowrap}
+    .portal-link:hover{opacity:.85}
+    .portal-link.sewasetu{color:var(--emerald);background:var(--esoft);border-color:rgba(5,150,105,.35)}
+    .icon-btn{background:var(--alt);border:1px solid var(--border);color:var(--muted);border-radius:6px;padding:3px 6px;font-size:.72rem;cursor:pointer;font-weight:600}
+    .icon-btn:hover{border-color:var(--primary);color:var(--primary)}
+    .star-btn{background:none;border:none;font-size:.98rem;cursor:pointer;color:var(--light);padding:2px}
+    .star-btn.pinned{color:#f59e0b}
+    .remark-cell{display:flex;flex-direction:column;gap:4px;min-width:175px}
+    .remark-sel{padding:4px 6px;border-radius:6px;border:1px solid var(--border);font-size:.73rem;font-weight:700;background:var(--surface);color:var(--text);outline:none;cursor:pointer}
+    .remark-sel.st-yes{background:var(--esoft);color:var(--emerald);border-color:rgba(5,150,105,.45)}
+    .remark-sel.st-no{background:var(--rsoft);color:var(--rose);border-color:rgba(220,38,38,.45)}
+    .remark-inp{padding:4px 7px;border-radius:6px;border:1px solid var(--border);font-size:.73rem;background:var(--surface);color:var(--text);outline:none;width:100%}
+    .remark-inp:focus{border-color:var(--primary)}
+    .bar-list{display:flex;flex-direction:column;gap:7px}
+    .bar-row-lbl{display:flex;justify-content:space-between;font-size:.73rem;font-weight:600;color:var(--muted);margin-bottom:2px}
+    .bar-track{height:7px;background:var(--border);border-radius:999px;overflow:hidden}
+    .bar-fill{height:100%;border-radius:999px}
+    .tab-section{display:none}
+    .tab-section.active{display:block}
+    .grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(390px,1fr));gap:15px;margin-bottom:15px}
+    @media(max-width:600px){.grid-2{grid-template-columns:1fr}}
+    .pagination{padding:10px 14px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--border);background:var(--alt);font-size:.78rem;color:var(--muted);flex-wrap:wrap;gap:8px}
+    .empty-state{padding:36px 20px;text-align:center;color:var(--light);font-size:.87rem}
+    .modal-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;z-index:100;padding:16px}
+    .modal-backdrop.open{display:flex}
+    .modal{background:var(--surface);border:1px solid var(--border);border-radius:14px;max-width:500px;width:100%;padding:20px;box-shadow:0 20px 40px rgba(0,0,0,.25)}
+    .modal h3{font-size:1rem;font-weight:800;margin-bottom:8px}
+    .toast{position:fixed;bottom:20px;right:20px;background:#0f172a;color:#fff;padding:9px 15px;border-radius:9px;font-size:.81rem;font-weight:600;box-shadow:0 8px 20px rgba(0,0,0,.25);z-index:120;display:none}
+    .toast.show{display:block}
+    .gap-card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;padding:14px}
+    .gap-card{border:1px solid var(--border);border-radius:10px;padding:11px;background:var(--alt);cursor:pointer;transition:.15s}
+    .gap-card:hover{border-color:var(--primary);transform:translateY(-1px)}
+    @media print {
+      .topbar,.kpi-grid,.dept-sidebar,.toolbar,.pagination,.btn-row,.icon-btn,.star-btn{display:none !important}
+      .explorer-layout{display:block}
+      .panel{border:none;box-shadow:none}
+      .table-wrap{max-height:none !important;overflow:visible !important}
+      body{background:#fff;color:#000}
+    }
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="topbar-row">
+      <div class="brand">
+        <div class="brand-icon">CG</div>
+        <div>
+          <h1 id="hdr-title">छत्तीसगढ़ सेवा सेतु पोर्टल — Real-Time Services Dashboard</h1>
+          <p id="hdr-sub">967 Active Citizen Services • 38 Departments • LSG Act &amp; SLA Tracker</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <input type="text" id="global-quick-search" class="top-search" placeholder="🔍 त्वरित सेवा खोजें (967)..." />
+        <button class="top-btn save-on" id="btn-autosave-toggle" title="ऑटो सेव चालू/बंद करें">🔄 ऑटो सेव: ON</button>
+        <button class="top-btn" id="btn-manual-save" title="सभी बदलाव मैन्युअल रूप से सेव करें">✅ सेव है</button>
+        <button class="top-btn" id="btn-backup-modal">💾 बैकअप / रिस्टोर</button>
+        <button class="top-btn" id="btn-upload-modal">📤 CSV अपलोड</button>
+        <a class="top-btn" href="https://sewasetu.cgstate.gov.in/" target="_blank" rel="noopener">🌐 पोर्टल ↗</a>
+        <button class="top-btn" id="btn-lang-toggle" title="भाषा बदलें">🌐 दोनों</button>
+        <button class="top-btn" id="btn-theme-toggle" title="Dark/Light Mode">🌙</button>
+      </div>
+    </div>
+    <div class="nav-tabs">
+      <nav class="nav-tab-group">
+        <button class="nav-tab active" data-tab="dept-explorer" id="nt-dept">विभागवार डैशबोर्ड (Departments)</button>
+        <button class="nav-tab" data-tab="all-services" id="nt-all">सभी सेवाएं (All 967 Directory)</button>
+        <button class="nav-tab" data-tab="portal-explorer" id="nt-portal">पोर्टल-वार दृश्य (Portal View)</button>
+        <button class="nav-tab" data-tab="analytics-compare" id="nt-analytics">विश्लेषण एवं तुलना (Analytics &amp; Compare)</button>
+      </nav>
+      <div class="save-status-lbl" id="save-status-lbl">सेव स्थिति: तैयार</div>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <section class="kpi-grid" id="global-kpis"></section>
+
+  <!-- TAB 1: DEPARTMENT EXPLORER -->
+  <section class="tab-section active" id="tab-dept-explorer">
+    <div class="explorer-layout">
+      <aside class="panel dept-sidebar">
+        <div class="panel-header"><span class="panel-title" id="sidebar-title">विभाग चुनें (38 Departments)</span></div>
+        <div class="dept-search-wrap">
+          <input type="text" id="dept-search" class="input" placeholder="विभाग खोजें (Search Department)..." />
+          <div class="dept-sort-row">
+            <button class="mini-btn active" id="sort-count">सर्वाधिक सेवाएं</button>
+            <button class="mini-btn" id="sort-alpha">A–Z नाम से</button>
+          </div>
+        </div>
+        <div class="dept-list" id="dept-list"></div>
+      </aside>
+
+      <div class="panel" id="dept-detail-panel">
+        <div class="dept-spotlight" id="dept-spotlight"></div>
+        <div class="toolbar" id="dept-toolbar">
+          <div class="filter-group" style="flex:1;min-width:220px;">
+            <input type="text" id="dept-svc-search" class="input" style="max-width:220px;" placeholder="इस विभाग में सेवा खोजें..." />
+            <button class="pill-filter active" data-dfilter="ALL">सभी</button>
+            <button class="pill-filter" data-dfilter="HOSTED">सेवा सेतु पोर्टल</button>
+            <button class="pill-filter" data-dfilter="REDIRECT">Redirect</button>
+            <button class="pill-filter" data-dfilter="LSG_YES">LSG: YES</button>
+            <button class="pill-filter" data-dfilter="LSG_NO">LSG: NO</button>
+            <button class="pill-filter" data-dfilter="PINNED" id="pill-dept-pinned">⭐ Pinned (0)</button>
+          </div>
+          <div class="filter-group">
+            <select id="dept-remark-filter" class="select">
+              <option value="ALL">रिमार्क (सभी)</option>
+              <option value="YES">✅ आवेदन आ रहे हैं</option>
+              <option value="NO">❌ आवेदन नहीं आ रहे हैं</option>
+              <option value="EMPTY">⏳ बिना रिमार्क</option>
+            </select>
+            <select id="dept-sla-filter" class="select">
+              <option value="ALL">सभी SLA</option>
+              <option value="0">0 दिन (Instant)</option>
+              <option value="1-7">1 – 7 दिन</option>
+              <option value="8-15">8 – 15 दिन</option>
+              <option value="16-30">16 – 30 दिन</option>
+              <option value="31+">31+ दिन</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>⭐</th><th>क्र.</th><th>सेवा का नाम (Service Name)</th><th>प्रकार</th><th>SLA</th><th>LSG</th><th>आवेदन स्थिति एवं रिमार्क (Remark)</th><th>पोर्टल लिंक एवं टूल्स</th></tr></thead>
+            <tbody id="dept-table-body"></tbody>
+          </table>
+        </div>
+        <div class="pagination" id="dept-table-footer"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: ALL SERVICES -->
+  <section class="tab-section" id="tab-all-services">
+    <div class="panel" id="all-services-panel">
+      <div class="panel-header">
+        <span class="panel-title">संपूर्ण रीयल-टाइम सेवा निर्देशिका (All Services Directory)</span>
+        <div class="btn-row">
+          <button class="btn" id="all-pinned-btn">⭐ केवल Pinned दिखाएं</button>
+          <button class="btn btn-primary" id="export-all-csv">⬇ Export Filtered CSV (रिमार्क सहित)</button>
+        </div>
+      </div>
+      <div class="toolbar">
+        <div class="filter-group" style="flex:1;">
+          <input type="text" id="all-search" class="input" style="max-width:230px;" placeholder="सेवा, विभाग या रिमार्क खोजें..." />
+          <select id="all-dept-select" class="select" style="max-width:230px;"></select>
+          <select id="all-type-select" class="select">
+            <option value="ALL">सभी प्रकार</option>
+            <option value="0">सेवा सेतु पोर्टल</option>
+            <option value="1">Redirect</option>
+          </select>
+          <select id="all-lsg-select" class="select">
+            <option value="ALL">LSG Act</option>
+            <option value="1">LSG: YES</option>
+            <option value="0">LSG: NO</option>
+          </select>
+          <select id="all-sla-select" class="select">
+            <option value="ALL">SLA (All)</option>
+            <option value="0">0 Days</option>
+            <option value="1-7">1 – 7 Days</option>
+            <option value="8-15">8 – 15 Days</option>
+            <option value="16-30">16 – 30 Days</option>
+            <option value="31+">31+ Days</option>
+          </select>
+          <select id="all-remark-select" class="select">
+            <option value="ALL">रिमार्क (सभी)</option>
+            <option value="YES">✅ आवेदन आ रहे हैं</option>
+            <option value="NO">❌ आवेदन नहीं आ रहे हैं</option>
+            <option value="EMPTY">⏳ बिना रिमार्क</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>⭐</th><th>क्र.</th><th>विभाग (Department)</th><th>सेवा का नाम (Service Name)</th><th>प्रकार</th><th>SLA</th><th>LSG</th><th>आवेदन स्थिति एवं रिमार्क</th><th>पोर्टल लिंक एवं टूल्स</th></tr></thead>
+          <tbody id="all-table-body"></tbody>
+        </table>
+      </div>
+      <div class="pagination" id="all-pagination"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: PORTAL EXPLORER -->
+  <section class="tab-section" id="tab-portal-explorer">
+    <div class="explorer-layout">
+      <aside class="panel dept-sidebar">
+        <div class="panel-header"><span class="panel-title">पोर्टल डोमेन चुनें (Portals)</span></div>
+        <div class="dept-search-wrap">
+          <input type="text" id="portal-search" class="input" placeholder="पोर्टल डोमेन खोजें..." />
+        </div>
+        <div class="dept-list" id="portal-list"></div>
+      </aside>
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <span class="panel-title" id="portal-detail-title">Portal Services</span>
+            <div style="font-size:.75rem;color:var(--muted)" id="portal-detail-sub"></div>
+          </div>
+          <a class="portal-link sewasetu" id="portal-open-btn" href="https://sewasetu.cgstate.gov.in/" target="_blank" rel="noopener">पोर्टल खोलें ↗</a>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>⭐</th><th>क्र.</th><th>विभाग</th><th>सेवा का नाम</th><th>SLA</th><th>LSG</th><th>आवेदन स्थिति एवं रिमार्क</th><th>लिंक एवं टूल्स</th></tr></thead>
+            <tbody id="portal-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: ANALYTICS & COMPARE -->
+  <section class="tab-section" id="tab-analytics-compare">
+    <div class="panel" style="margin-bottom:15px;">
+      <div class="panel-header"><span class="panel-title">रिमार्क ट्रैकिंग सारांश (Application Tracking Status)</span></div>
+      <div class="gap-card-grid" id="remark-summary-grid"></div>
+    </div>
+    <div class="grid-2">
+      <div class="panel">
+        <div class="panel-header"><span class="panel-title">शीर्ष 10 विभाग (Top 10 Departments — क्लिक करके जांचें)</span></div>
+        <div style="padding:14px;" id="top10-chart"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-header"><span class="panel-title">LSG Act एवं SLA गैप एनालिसिस (क्लिक करके सूची देखें)</span></div>
+        <div class="gap-card-grid" id="gap-analysis-grid"></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-header"><span class="panel-title">विभागों की तुलना (Compare Departments Side-by-Side)</span></div>
+      <div class="toolbar">
+        <div class="filter-group">
+          <select id="cmp-1" class="select" style="max-width:280px;"></select>
+          <select id="cmp-2" class="select" style="max-width:280px;"></select>
+          <select id="cmp-3" class="select" style="max-width:280px;"></select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>विभाग</th><th>कुल सेवाएं</th><th>सेवा सेतु पोर्टल</th><th>Redirect</th><th>LSG Act (YES)</th><th>आवेदन आ रहे हैं</th><th>नहीं आ रहे हैं</th><th>औसत SLA</th></tr></thead>
+          <tbody id="compare-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- QR CODE MODAL -->
+<div class="modal-backdrop" id="qr-modal">
+  <div class="modal" style="text-align:center;">
+    <h3 id="qr-title">Portal QR Code</h3>
+    <p id="qr-url-text" style="font-size:.75rem;color:var(--muted);word-break:break-all;margin-bottom:12px;"></p>
+    <div style="background:#fff;display:inline-block;padding:12px;border-radius:10px;border:1px solid var(--border);margin-bottom:12px;">
+      <img id="qr-img" src="" alt="QR Code" width="185" height="185" onerror="this.alt='QR लोड करने के लिए इंटरनेट आवश्यक है'" />
+    </div>
+    <div style="display:flex;justify-content:center;gap:8px;">
+      <a class="btn btn-primary" id="qr-open-link" href="#" target="_blank" rel="noopener">पोर्टल खोलें ↗</a>
+      <button class="btn" onclick="closeModal('qr-modal')">बंद करें</button>
+    </div>
+  </div>
+</div>
+
+<!-- CSV UPLOAD MODAL -->
+<div class="modal-backdrop" id="upload-modal">
+  <div class="modal">
+    <h3>📤 नया CSV डेटा अपलोड करें</h3>
+    <p style="font-size:.8rem;color:var(--muted);margin-bottom:12px;">
+      अपने Excel को <b>CSV (UTF-8)</b> में सेव करके यहाँ अपलोड करें। यदि CSV में <code>SERVICE_NAME_HI</code>, <code>Application_Status</code> या <code>Remark</code> कॉलम होंगे, तो वे भी तुरंत लोड हो जाएंगे।
+    </p>
+    <input type="file" id="csv-file-input" accept=".csv" class="input" style="margin-bottom:12px;" />
+    <div style="display:flex;justify-content:flex-end;gap:8px;">
+      <button class="btn" onclick="closeModal('upload-modal')">बंद करें</button>
+    </div>
+  </div>
+</div>
+
+<!-- BACKUP & RESTORE MODAL -->
+<div class="modal-backdrop" id="backup-modal">
+  <div class="modal">
+    <h3>💾 बैकअप एवं रिस्टोर (Backup &amp; Restore)</h3>
+    <p style="font-size:.8rem;color:var(--muted);margin-bottom:10px;">
+      आप ऊपर हेडर से <b>ऑटो सेव (ON/OFF)</b> चुन सकते हैं या <b>मैन्युअल सेव</b> कर सकते हैं। सुरक्षित रखने के लिए नीचे से बैकअप फाइल डाउनलोड या रिस्टोर करें:
+    </p>
+    <div id="backup-stats-box" style="padding:10px 12px;border-radius:8px;background:var(--alt);border:1px solid var(--border);font-size:.8rem;margin-bottom:12px;"></div>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px;">
+      <button class="btn btn-primary" style="justify-content:center;" onclick="downloadBackupJSON()">⬇️ बैकअप डाउनलोड करें (.JSON फाइल)</button>
+      <div style="border:1px dashed var(--border);padding:10px;border-radius:8px;background:var(--alt);">
+        <div style="font-size:.78rem;font-weight:700;margin-bottom:6px;">⬆️ बैकअप फाइल से रिस्टोर करें (.JSON):</div>
+        <input type="file" id="restore-file-input" accept=".json" class="input" />
+      </div>
+    </div>
+    <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+      <button class="btn btn-danger" onclick="clearAllRemarks()">🗑️ सभी रिमार्क साफ करें</button>
+      <button class="btn" onclick="closeModal('backup-modal')">बंद करें</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SEWA_SETU_URL = "https://sewasetu.cgstate.gov.in/";
+
+let DEPTS = [
+  ["Agriculture Development and Farmer Welfare and Bio-Technology Department","कृषि विकास एवं किसान कल्याण तथा जैव प्रौद्योगिकी विभाग"],
+  ["Animal Husbandry","पशुधन विकास विभाग"],
+  ["Central Government Department","केंद्र सरकार का विभाग"],
+  ["Co-operation","सहकारिता विभाग"],
+  ["Commerce and Industry Department","वाणिज्य और उद्योग विभाग"],
+  ["Commercial Tax Department","वाणिज्यिक कर विभाग"],
+  ["Culture and Language Department","संस्कृति एवं राजभाषा"],
+  ["Directorate of Archaeology Archive & Museum","पुरातत्त्व, अभिलेखागार एवं संग्रहालय संचालनालय"],
+  ["Electronics and Information Technology Department","इलेक्ट्रॉनिक्स एवं सूचना प्रौद्योगिकी विभाग"],
+  ["Energy Department","ऊर्जा विभाग"],
+  ["Finance","वित्त विभाग"],
+  ["Fisheries","मछली पालन विभाग"],
+  ["Food, Civil Supplies and Consumer Protection Department","खाद्य, नागरिक आपूर्ति एवं उपभोक्ता संरक्षण विभाग"],
+  ["Forest and Climate Change Department","वन एवं जलवायु परिवर्तन विभाग"],
+  ["General Administration","सामान्य प्रशासन विभाग"],
+  ["Health and Family Welfare and Medical Education Department","स्वास्थ्य एवं परिवार कल्याण एवं चिकित्सा शिक्षा विभाग"],
+  ["Higher Education Department","उच्च शिक्षा विभाग"],
+  ["Home Department","गृह विभाग"],
+  ["Housing and Environment Department","आवास एवं पर्यावरण विभाग"],
+  ["Labour Department","श्रम विभाग"],
+  ["Legal Metrology Department","विधिक मापविज्ञान विभाग"],
+  ["Mineral Resources Department","खनिज साधन विभाग"],
+  ["Panchayat and Rural Development Department","पंचायत एवं ग्रामीण विकास विभाग"],
+  ["Planning, Economics and Statistics Department","आर्थिक एवं सांख्यिकी विभाग"],
+  ["Public Health Engineering Department","लोक स्वास्थ्य यांत्रिकी विभाग"],
+  ["Public Works","लोक निर्माण विभाग"],
+  ["Revenue and Disaster Management Department","राजस्व एवं आपदा प्रबंधन विभाग"],
+  ["Rural Industry Department","ग्रामीण उद्योग विभाग"],
+  ["School Education Department","स्कूल शिक्षा विभाग"],
+  ["Social Welfare Department","समाज कल्याण विभाग"],
+  ["Sports & Youth Welfare","खेल एवं युवा कल्याण विभाग"],
+  ["Technical Education, Skill Development and Employment Department","तकनीकी शिक्षा, कौशल विकास तथा रोजगार विभाग"],
+  ["Tourism","पर्यटन विभाग"],
+  ["Transport Department","परिवहन विभाग"],
+  ["Tribal and Scheduled Caste Department","आदिम जाति तथा अनुसूचित जाति विभाग"],
+  ["Urban Administration and Development Department","नगरीय प्रशासन एवं विकास विभाग"],
+  ["Water Resources Department","जल संसाधन विभाग"],
+  ["Women and Child Development Department","महिला एवं बाल विकास विभाग"]
+];
+
+const URLS = [
+  "https://swsportal.cgstate.gov.in/login","https://oneclick.cgstate.gov.in/dashboard/serviceCharter",
+  "https://web.cspdcl.co.in/#/login","https://vahan.parivahan.gov.in/vahanservice/vahan/ui/statevalidation/homepage.xhtml",
+  "https://sarathi.parivahan.gov.in/sarathiservice/stateSelection.do","https://nidaan.cg.gov.in/",
+  "https://cei.cg.gov.in/Login","https://postmatric-scholarship.cg.nic.in/LoginPage.aspx",
+  "https://www.gst.gov.in/","https://revenue.cg.nic.in/citizenrequest/",
+  "https://dashboard.cgpolice.gov.in/citizen/login.htm","https://sarathi.parivahan.gov.in/sarathiservice/sarathiHomePublic.do?stCd=CG",
+  "https://legalmetrology.cg.nic.in/SingleWindowLogin.aspx","https://shramevjayate.cg.gov.in/Public/ApplicationBOC_public.aspx",
+  "https://sw.cg.nic.in/mis/AllScheme/registration.aspx","https://erojgar.cg.gov.in/",
+  "https://web.cspdcl.co.in/#/MainNsc","https://bpms.sudacg.in/",
+  "https://cei.cg.gov.in/","http://www.gst.gov.in/",
+  "https://rfas.cg.nic.in/User/user_index.aspx","https://scholarships.gov.in/",
+  "https://cghb.cg.nic.in/citizen-portal/login.aspx","http://khanij.cgstate.gov.in/Home/Index",
+  "https://coop.cg.gov.in/application/society/signup","https://dc.crsorgi.gov.in/crs/",
+  "https://ekoshonline.cg.gov.in/cgsnasparsh/Login.aspx","https://statedrugs.gov.in/SFDA/ondls-login.html",
+  "https://shramevjayate.cg.gov.in/User_Login.aspx","https://shramevjayate.cg.gov.in/shramik/Ihs/Services/",
+  "https://csvtu.digivarsity.online/Account/Login","https://ntps.nic.in/Public/Registration.aspx",
+  "https://eduportal.cg.nic.in/","https://www.mstcecommerce.com/auctionhome/Layouts/register.html",
+  "http://champs.cgstate.gov.in/","https://cei.cg.gov.in/login",
+  "https://evat.cg.gov.in/eServ/","https://exam.prsuuniv.in/prsuform/login",
+  "https://exam.jagranideviuniversity.in/public/authentication/student_login","https://auerp.opencompas.com/",
+  "https://isbmuniversity.online/","https://smkv.ucanapply.com/certificate",
+  "https://sdu.ac.in/seva-setu-portal/","https://www.itmuniversity.org/seva-setu/",
+  "https://pssou.net/portal/panel_service_application","https://shramevjayate.cg.gov.in/Public/ApplicationUOC.aspx",
+  "https://oneclick.cgstate.gov.in/home","http://queryplan.khanij.cgstate.gov.in/QuarryPlan/QuarryPlanRequest",
+  "https://rtionline.cg.gov.in/","https://janshikayat.cg.nic.in/olapp/RegistrationOl.aspx",
+  "https://sarathi.parivahan.gov.in/sarathiservice/stateSelectBean.do","https://abhilekh.cgbse.nic.in/counter/",
+  "https://fisheries.cgstate.gov.in/","https://dashboard.cgpolice.gov.in/citizen/citisignup.htm?langCd=6",
+  "https://tourism.cgstate.gov.in/hotels","https://tourism.cgstate.gov.in/homestays-registration",
+  "https://dc.crsorgi.gov.in/crs/Auth/general-public","https://erojgar.cg.gov.in/MainSite/JobSeeker/frmuserlogin.aspx",
+  "https://vahan.parivahan.gov.in/nrservices/","https://eproc.cgstate.gov.in/",
+  "https://cybercrime.gov.in/Webform/Accept.aspx","https://cdscomdonline.gov.in/NewMedDev/RegistrationPurpose",
+  "https://foscos.fssai.gov.in/public/validate-license-for-renewal","https://csvtu.digivarsity.online/CSVTU/index.aspx",
+  "https://vbgramg.dord.gov.in/","https://www.cgfdceauction.in/User/LogInUser",
+  "https://citizen.cgpolice.gov.in/citizen/login.htm","https://www.skillindiadigital.gov.in/",
+  "http://evat.cg.gov.in/eServ/","https://budurg.symphonyx.in/admin/",
+  "https://erp.matsuniversity.ac.in/","https://durg.ucanapply.com/",
+  "https://shramevjayate.cg.gov.in/public/silicosis.aspx","https://pension.cg.gov.in/pension/",
+  "https://cgtransport.gov.in/","https://cgiti.admissions.nic.in/",
+  "https://cgdte.admissions.nic.in/","https://mis.cgwrd.in/wa/wa_auth_c/",
+  "https://bpms.sudacg.in/index.php","https://cg.smartpds.nic.in/login/citizen",
+  "https://www.forest.cg.gov.in/cgwbi/Account/Login","https://cgpaddyonline.co.in/millreg25/",
+  "https://vidia.cgbse.nic.in/fms/","http://cgbse.nic.in/","https://cg.smartpds.nic.in/login"
+];
+
+const DICT = {
+  "@a":"under the Chhattisgarh Building and Other Construction Workers Welfare Board",
+  "@b":"under the Chhattisgarh Unorganized Workers Welfare Board",
+  "@c":"under the Contract Labour (Regulation and Abolition) Act, 1970",
+  "@d":"under the Inter-State Migrant Workmen (Regulation of Employment and Conditions of Service) Act, 1979",
+  "@e":"Warehouse Licence for Storage and Supply of Foreign Liquor (Spirit/Malt) Manufactured Outside the State",
+  "@f":"Inspection of High Voltage Installation/Transformer/Generator Set",
+  "@g":"Post-Matric Scholarship for Fresh Students – ",
+  "@h":"Post-Matric Scholarship for Renewal Students – ",
+  "@i":"(ST, SC, OBC & Minority)",
+  "@j":"Payment of Institutional Delivery Incentive (Janani Suraksha Yojana) – ",
+  "@k":"Admission Application - ",
+  "@l":"Duplicate Marksheet - ",
+  "@m":"Migration Certificate - ",
+  "@n":"Provisional Degree - ",
+  "@o":"Marksheet of ",
+  "@p":"Application for ",
+  "@q":"New/Renewal of ",
+  "@r":"Sanction of ",
+  "@s":"Approval / Inspection / Permission of Electrical Installation Drawing",
+  "@t":"Public Toilet – ",
+  "@u":"Registration of ",
+  "@v":"Issuance of ",
+  "@w":"Financial Assistance and Rehabilitation Assistance Scheme for Construction Workers Suffering from Silicosis",
+  "@x":"Cooperative Societies Whose Area of Operation",
+  "@y":"Assistant Engineer (Electrical Safety) & Assistant Electrical Inspector, Sub-Divisional Office"
+};
+function expand(s){ return s.replace(/@[a-y]/g, m => DICT[m] || m); }
+
+const RAW_SERVICES = `
+35|Marriage Registration & Certificate|15|0|0|
+26|SC/ST Certificate|22|1|0|
+26|OBC Certificate|22|1|0|
+26|Income Certificate|7|1|0|
+26|Domicile Certificate|7|1|0|
+26|RTI filling at District Collectorate|30|0|1|48
+35|RTI filling at Municipalities/Panchayat|30|0|1|48
+35|Public Grievance Municipal Corporation/Municipality/Town Panchayat|30|1|1|49
+26|Public Grievance Collectorate|30|0|1|49
+29|Indira Gandhi National Old Age Pension Scheme|60|1|1|14
+29|Samajik suraksha pension scheme|60|1|1|14
+29|Shukhad sahara pension Scheme|60|1|1|14
+29|Indira Gandhi National Widow Pension Scheme|60|1|1|14
+26|@pCase listing (Revenue Court)|7|0|0|
+26|Court Order Certificate (Revenue Court)|15|0|0|
+35|Property Tax Payment|15|0|1|17
+35|Water Bill/Tax Payment|15|0|1|17
+35|@vTrade License|15|1|0|
+35|@pWater Tap Connection|30|1|0|
+35|NOC for Building (Plan) Construction|30|1|0|
+35|Name Transfer (Mutation) of Property in Municipal Area|30|0|0|
+26|Request for Nakal of document From Bhuiyan(copy of land record etc)|15|1|0|
+31|Registration for Job-Seekers|1|1|1|^erojgar.cg.gov.in/MainSite/JobSeeker/RegistrationWithAdhar.aspx
+33|New Permanent Driving License for Motor Vehicle|30|1|1|50
+33|New Learner License|18|1|0|
+33|@pFitment Certificate (Vehicle)|60|1|1|^services.parivahan.gov.in/AFMS/#/default
+29|Indira Gandhi National Divyangjan Pension Scheme|60|1|1|14
+26|Revenue Services (Agricultural Land/Diverted Demarcation)|30|0|0|
+26|Revenue Services (Nazul Land Patta Renewal)|30|1|0|
+26|Revenue Services (Nazul Land Patta NOC)|15|1|0|
+26|Revenue Service (Solvency Between 5Lac To 25Lac)|10|1|0|
+35|Land Use Information|30|0|0|
+23|Birth Certificate Correction (Legacy)|7|0|0|
+23|Death Certificate Correction (Legacy)|7|0|0|
+31|Transfer & Character Certificate For Government Engineering/PolyTechnic College|7|0|0|
+23|Marriage Certificate Correction (Legacy)|15|0|0|
+26|Revenue Service (Solvency Less Than 5 Lac)|7|1|0|
+28|CG Copy of 10th and 12th mark sheet of the board|15|1|1|51
+31|Manpower - Marksheet For Janshakti Training|15|0|0|
+26|Revenue Services (Nazul Land Patta Mutation)|30|1|0|
+26|e-Court - Case Registration|15|0|0|
+26|Revenue Services (Nazul Land Patta Demarcation)|30|1|0|
+26|Revenue Services (Agricultural Land/Diverted For Mutation)|30|0|0|
+27|Sericulture - aid under Mulberry plantation|15|0|0|
+30|@pFinancial Assistance to Associations/Institutions Appendix (B)|30|1|0|
+0|Agriculture Equipment Pump - Kisan Samridhi Yojana|10|1|0|
+26|Revenue Services (Agricultural Land/Diverted For Kisaan Kitaab)|7|1|0|
+0|Agriculture - @pFertilizer Licence / Seed Licence / Pesticide Licence / Renewal of Seed Licence / Inclusion of New Variety of Seeds|30|1|1|^agriportal.cg.nic.in/Agrilicense/Users/index1
+26|Revenue Services (Agricultural Land/Diverted RBC 6(4) - Relief Support (Natrural Calamity))|90|1|0|
+6|Culture- Request for Record copy|15|0|0|
+28|Copy of mark sheet of Chhattisgarh Board of Business/D.Ed./D.El.Ed.|15|1|1|51
+26|Request for Nakal of document Non-Digitized (copy of land record etc)|7|1|0|
+27|CG Application form for obtaining tools and equipment as a grant for production growth and improvement of handicrafts in Handicrafts Development Board|30|1|0|
+36|Panchayat & Rural Development (MANREGA) - Purify Water (Pond Purification)|7|0|0|
+27|Handicraft-Registration of businessmen working in the field of handicrafts|30|1|0|
+22|Panchayat and Rural Development - Necessary cleanliness system|5|1|0|
+22|Panchayat and Rural Development - Street Light (Changing Bulb and Tube Light)|7|1|0|
+27|CG Application form for registration for artisans / craftsmen in Handicrafts Development Board|30|1|0|
+25|Engineer Unemployment Diploma and BE Registration|15|1|0|
+15|Ayush - Application Form for Permanent Registration|3|0|0|
+15|Ayush - @pAdditional Qualification Registration|15|0|0|
+11|Preparing the claim case for the accident insurance amount in the event of the death or permanent disability of an insured fisherman.|15|1|1|52
+1|Animal Disease Outbreak Information|5|1|0|
+11|Preparing and submitting loan proposals for fish farming on behalf of beneficiaries|30|0|0|
+17|Police -No. of cases registered in the station|15|0|1|53
+17|Financial Assistance for Death / Injury in Road Accidents Involving Unknown Vehicles (Solatium Fund)|15|0|0|
+17|Police - Relief to the casualties in road accident (Known Vehicle)|15|0|0|
+17|Police - Case relief for SC/ST Discrimination|30|1|0|
+17|Police - @passistance to families suffering from natural calamities|30|1|0|
+11|Processing of applications from organizations or groups wishing to undertake fishing in departmental reservoirs on a royalty basis.|7|0|1|52
+11|Selection of beneficiaries for education and training|30|1|0|
+11|Submission of cases regarding the leasing of ponds by three-tier Panchayati Raj institutions|30|0|0|
+9|New Electricity Connection|12|1|1|^cspdcl.co.in/cseb/frmNSC_Home.aspx
+27|Application form for availing training under the Artisan Training Scheme for Unemployed Youth of Chhattisgarh|15|0|0|
+27|@uSHG / Cooperative Societies under Chhattisgarh Hastshilp Vikas Board|30|1|0|
+13|Forest Department NOC|45|0|0|
+17|Permanent Cracker license|30|0|0|
+35|@vTrade License For Hotel|15|0|0|
+17|Temporary Cracker license|21|0|0|
+17|NOC Required for setting up Petrol Pump|75|0|0|
+17|Cinema license under the Cinematography Act|75|0|0|
+17|NOC For Sale, Transport and Construction of Explosive Materials|75|0|0|
+28|Unclean Occupation Certificate for Pre-Matric Scholarship for Children of Families Engaged in Unclean Occupations|15|0|0|
+26|Ordinary Gazette Notification for Name Change|29|0|0|
+27|@pYarn Spinning for Spinners|7|0|0|
+35|New @vTrade License|15|1|0|
+35|Lease Renewal|60|0|0|
+35|Name Transfer|90|1|0|
+35|Free Hold|90|0|0|
+27|@pCloth Weaving for Weavers|7|0|0|
+13|Loss of Cattle Caused by Wild Animals|20|1|0|
+6|Rajyotsav State Award|20|0|0|
+27|@uPotters / Artisans engaged in Pottery and Clay Work under Chhattisgarh Matikala Board|30|1|0|
+27|Renewal of @uPotters / Artisans engaged in Pottery and Clay Work under Chhattisgarh Matikala Board|30|0|0|
+6|Chhattisgarh Folk Artist Registration (Chinhari)|0|0|1|^cgculture.in/ArtistRegistration.aspx
+17|Know your police station|0|0|1|^cgpolice.gov.in/
+32|Tourism Information Literature|0|1|1|^tourism.cgstate.gov.in/download
+32|Hotel/Motel/Unit Room Reservations|0|1|1|54
+32|Cancellation of Room Reservations|0|1|1|^tourism.cgstate.gov.in/user-profile
+32|Homestay Registration|30|0|1|55
+32|Tour Operator and Travel Agent Registration|45|0|1|^tourism.cgstate.gov.in/tour-operator-&-travel-agency
+17|Online Library|0|0|1|^library.prsu.ac.in/facilities
+23|Provide unavailability Certificate regarding Birth and Death Registration|0|0|1|56
+5|Registration & Core Compliance- New GST Registration (Apply / Track)|7|1|1|^reg.gst.gov.in/registration/
+5|Registration & Core Compliance- @pFiling Clarifications|0|0|1|8
+5|Registration & Core Compliance- Application to Opt for composition Levy|0|0|1|8
+5|Registration & Core Compliance- @pWithdrawal from Composition Levy|0|0|1|8
+5|Registration & Core Compliance- Amendment of Registration(Non-Core Fields)|15|1|1|8
+5|Registration & Core Compliance- Amendment of Registration Core Fields|15|1|1|8
+5|Registration & Core Compliance- @pCancellation of Registration|30|1|1|8
+5|Return Filing- ITC Forms|0|0|1|8
+5|Return Filing- Transition Forms|0|0|1|8
+5|Return Filing- Opt-in for Quarterly Return|0|0|1|8
+5|Return Filing- @pincreasing credit limit|0|0|1|8
+5|Tax Payments- Create Challan|0|0|1|^payment.gst.gov.in/payment/
+5|Tax Payments - Grievance against Payment (GST PMT-07)|0|0|1|^services.gst.gov.in/services/grievance
+5|Generate User ID for Unregistered Applicant -User Services|0|0|1|^reg.gst.gov.in/registration/generateuid
+5|Verify RFN- User Services|0|0|1|^services.gst.gov.in/services/verifyRfn
+5|Refunds- @pRefund|60|1|1|8
+5|Refunds- Intimation on account of Refund not received|0|0|1|8
+13|Issuing transit pass for timber sold from the depot|1|1|1|31
+13|Providing transit pass for registered trader/ manufacturer/ carpenter/ consumer's wood|7|1|1|31
+31|Renewal of registration for job seeker|0|0|1|15
+31|Addition of Qualification to Job Seeker Registration|0|0|1|57
+9|Charging Permission (CEI)|0|0|1|6
+9|Charging Permission (DEI)|0|0|1|6
+9|Contractor Licence Grade-A (CEI)|0|1|1|6
+9|Contractor Licence Grade-A Renewal (CEI)|0|1|1|6
+9|Contractor Licence Grade-B (DEI)|0|1|1|6
+9|Contractor Licence Grade-B Renewal (DEI)|0|1|1|6
+9|Drawing Permission (CEI)|0|0|1|6
+9|Drawing Permission (DEI)|0|0|1|6
+9|Exemption from electricity duty|0|1|1|6
+9|Lift Inspection (DEI)|0|0|1|6
+9|Lift Permission (CEI)|0|0|1|6
+33|Travel Agency Renewal|0|0|1|^cgtransport.gov.in/CGTD_TravelAgency/TravelAgencyRenewal.aspx
+33|All India Tourist Permit|0|0|1|^vahan.parivahan.gov.in/aitp/
+33|Driving License Related Services|21|1|1|50
+33|National Permit Authorization|15|1|1|^vahan.parivahan.gov.in/npermit/
+33|SLD Maker|0|0|1|^services.parivahan.gov.in/sldmaker/vahan/welcome.xhtml
+33|Vehicle Fitness Testing|10|1|1|^services.parivahan.gov.in/AFMS/#/
+33|eChallan|0|0|1|^echallan.parivahan.gov.in/
+33|CNG Maker / Installer|0|0|1|^vahan.parivahan.gov.in/cngmaker/vahan/welcome.xhtml
+33|Fancy Number Booking|0|0|1|^fancy.parivahan.gov.in/fancy/faces/public/login.xhtml
+33|PUCC|0|0|1|^puc.parivahan.gov.in/puc/
+33|Trade Certificate|20|1|1|^vahan.parivahan.gov.in/vahantc/vahan/ui/welcome.xhtml
+33|Vehicle Recall|0|0|1|^vahan.parivahan.gov.in/vehiclerecall/vahan/welcome.xhtml
+33|Checkpost Tax|0|0|1|^parivahan.gov.in/en/node/579
+33|Homologation|0|0|1|^vahan.parivahan.gov.in/makermodel/vahan/commonui/login.xhtml
+33|Paid NR Services|0|0|1|58
+33|VLDT Maker|0|0|1|^vahan.parivahan.gov.in/vltdmaker/vahan/welcome.xhtml
+33|Vehicle Related Services|15|1|1|^parivahan.gov.in/en/content/vehicle-related-services
+33|Dealer Authorization Certificate|0|0|1|^vahan.parivahan.gov.in/vahanauc/v1_0/ui/welcome.xhtml
+33|NR Services|0|0|1|58
+33|Permit Related Services|15|1|1|^parivahan.parivahan.gov.in/en/content/permit-related-services
+33|Vahan Green Sewa|0|0|1|^vahan.parivahan.gov.in/vahangreensewa/vahan/welcome.xhtml
+33|Vehicle Scrapping|0|0|1|^vscrap.parivahan.gov.in/vehiclescrap/vahan/welcome.xhtml
+33|Apply for Learner Licence|0|1|1|11
+33|Apply for Driving Licence|21|1|1|11
+33|Apply for DL Renewal|21|1|1|11
+33|Apply for Duplicate DL|10|1|1|11
+33|Apply for Change of Address|15|1|1|11
+33|Apply for International Driving Permit (IDP)|30|1|1|11
+33|DL Extract|0|0|1|11
+33|Mobile Number Update|0|0|1|^sarathi.parivahan.gov.in/sarathiservice/mobNumUpdpub.do
+33|DL Services (Replacement of DL/Others)|21|1|1|11
+33|Add Class of Vehicles to an Application|0|0|1|^sarathi.parivahan.gov.in/sarathiservice/confirmOrAdd_enterApplDetails.do?linkValue=addCovs
+10|Providing duplicate copy of challan / certificate|3|1|1|^echallan.cg.gov.in/
+5|Search and copy|0|0|1|^ngdrs.cg.gov.in/NGDRS_CG/CGeSearch/application
+5|Encumbrances certificate|7|1|1|^epanjeeyan.cg.gov.in/NGDRS_CG/CGEncumb/application
+5|@qHotel Bar License|20|1|1|0
+5|New / Renewal of Bar Licence in Shopping Mall|20|1|1|0
+5|@qLicense For Non Commercial Club|0|0|1|0
+5|@qLicense For Commercial Club|35|1|1|0
+5|New / Renewal of Licence for Bottling of Indian-Made Foreign Liquor|0|0|1|0
+5|New / Renewal of Licence for Bottling of Indian-Made Foreign Liquor by Franchisee|0|0|1|0
+5|New / Renewal of Licence for Supply of Country Liquor (Sealed Bottles) to Retail Licensees from the Manufacturing Warehouse through Storage Warehouses|0|0|1|0
+5|@qLicense For Distillery|0|0|1|0
+5|@qLicense For winery|0|0|1|0
+5|@qLicense For manufacture and bottling of Country Liquor|175|1|1|0
+5|@qLicense For Brewery|7|1|1|0
+5|@qLicense For Supplier Distribution and Control License for Foreign Liquor|8|1|1|0
+5|New / Renewal of Licence for Storage and Distribution of Country Liquor|8|1|1|0
+5|License For Foreign Liquor Retail Shop|0|0|1|0
+5|License For Country Liquor Retail Shop|0|0|1|0
+5|License For Foreign Liquor Composite Shop|0|0|1|0
+5|License For Country Liquor Composite Shop|0|0|1|0
+5|Label Registration of Foreign Liquor|34|1|1|0
+5|Import and Export of ENA / RS and Finished Goods from / into the State|7|1|1|0
+5|Import of IMFL or FMFL in Sealed Bottles|0|0|1|0
+5|@qMilitary Canteen Wholesale Licence|15|1|1|0
+5|@qMilitary Canteen Retail Licence|15|1|1|0
+5|@qLicence for possession of foreign Liquor by a club or mess run by military/paramilitary forces|15|1|1|0
+5|@qLicence For possession of Rectified Spirit|15|1|1|0
+5|@qLicence For Sale of Rectified Spirit|15|1|1|0
+5|@qLicense for Sale of Manufactured Coca Leaf Drug|15|1|1|0
+5|New / Renewal of Licence for Sale of Coca Leaf and Manufactured Drugs Other than Opium Manufactured by Drug Manufacturers|15|1|1|0
+5|@qBar License for Tourism Board|20|1|1|0
+5|@qBar License for Special Restaurant Bar|20|1|1|0
+35|Publication of Inspection Report (Pre-Permission/Plinth/Completion Level) on Website (Urban Area)|2|1|1|17
+5|@qBar License for FL2A Restaurant Bar|0|0|1|0
+5|@qAirport Restaurant Bar Licence|0|0|1|0
+31|Refund of Caution Money in Government Engineering College/Polytechnic|15|1|0|
+18|@p@vNo Objection Certificate (NOC) for Availing Loan from a Financial Institution|15|1|0|
+18|@p@vNo Objection Certificate (NOC) for Construction / Reconstruction on Plot / Building|15|1|0|
+31|Transfer Certificate of ITI|7|1|0|
+27|Registration/Renewal of Village Industry Units|30|0|0|
+31|Branch Change at Institutional Level for Government Engineering College/Polytechnic|15|1|0|
+27|Chief Minister Employment Generation Programme (CMEGP)|45|1|0|
+13|Basod Bahi Card Registration|15|1|0|
+6|Financial Assistance Grant to Students through NGOs|15|0|0|
+6|Permission for Cultural Programme|15|0|0|
+18|@pGrant of Approval for Mutation in Favor of Legal Heir|25|1|0|
+6|Mukhyamantri Lok Kalakar Protsahan Yojana|15|0|0|
+6|Grant for Rare Musical Instruments|15|0|0|
+13|Loss of Human Life Caused By Wild Animals|15|1|0|
+6|Monthly Financial Assistance (Pension)Scheme New Registration|15|0|0|
+6|Monthly Financial Assistance Pension Scheme — Pension Renewal|15|0|0|
+13|Crop/Other Property Loss Caused by Wild Animals|15|1|0|
+18|@pGrant of Permission for Transfer of Lease Deed|25|1|0|
+0|Application For Seed Business License|30|0|0|
+13|Human Injury Caused By Wild Animals|15|1|0|
+6|Film Shooting N O C|15|0|0|
+6|Scholarship Scheme for Economically Weaker Promising Young Artists/Students|15|0|0|
+6|@pSubsidy on Special Branding of Chhattisgarh|15|0|0|
+6|@pSubsidy for Feature Film|15|0|0|
+6|@pSubsidy on Winning National Award|15|0|0|
+6|@pSubsidy on Winning International Award|15|0|0|
+6|@pSubsidy on Web Series/OTT|15|0|0|
+6|@pSubsidy on TV Serial/Show|15|0|0|
+6|@pSubsidy on other Regional Film|15|0|0|
+6|@pSubsidy for Film Production Equipment|15|0|0|
+6|@pSubsidy for Cinema/Film Studio/Other Film related Permanent Infrastructure|15|0|0|
+6|@pRamayan Mandali Protsahan Yojana|15|0|0|
+6|@pDocumentary Film Subsidy|15|0|0|
+6|Kalakar Kalyan Kosh Yojana|15|0|0|
+0|@pGrant of License for Sale / Storage, Stocking for Sale, Exhibition or Distribution of Pesticides / Commercial Pest Control Operations|30|0|0|
+30|@pGrant of Departmental Recognition to Associations/Organizations(Form –A)|30|1|0|
+30|Submission of Information for Continuation of Departmental Recognition|30|1|0|
+0|@pGrant of Fertilizer Sale Registration Certificate (Wholesale / Retail)|30|0|0|
+12|@pTrade License and Renewal under the Chhattisgarh Solvent, Raffinate and Slop (Licensing and Control) Rules, 2000|30|1|0|
+12|@pTrade License and Renewal under the Chhattisgarh Kerosene Traders Licensing Order, 1979|30|1|0|
+12|@pTrade License and Renewal under the Chhattisgarh Naphtha (Licensing and Control) Rules, 2000|30|1|0|
+22|Marriage Registration & Certificate for gram panchayat|15|1|0|
+22|@pWater Tap Connection (Gram Panchayat)|30|1|0|
+22|NOC for Building (Plan) Construction for gram panchayat|30|1|0|
+28|@pTransfer Certificate (TC)|15|1|0|
+22|No Objection Certificate (NOC) for Colonizer Registration|30|1|0|
+27|Tussar Resham Vikas Evam Vistar Karyakram|30|1|0|
+25|Clearance for Entry/Exit from State Highway/Scheduled Road under MoRTH Guidelines|30|1|0|
+25|Issue of Distance Certificate|10|1|0|
+25|Fixation of Building Line along National Highway Roads|30|1|0|
+27|Krimi Palako ko Palit Prajati ke Tussar Swasth Dimb Samuh ki Praday Yojna|30|1|0|
+27|Naisargik Tussar Kosa Utpadan Vikas Yojna|30|1|0|
+27|Mulberry Resham Vikas Evam Vistar Karyakram|30|1|0|
+27|Arandi Resham Vikas Evam Vistar Yojna|30|1|0|
+27|Utpreran Vikas Evam Vistar Karyakram|30|1|0|
+24|Testing of Drinking Water Sources|15|1|0|
+24|Permission for Tubewell Drilling|10|1|0|
+24|Refund of Earnest Money (EMD) to Unsuccessful Tender (after sanction of Tender)|45|1|0|
+26|Financial Assistance in Road Accident Serious Injury Case|15|1|0|
+26|Financial Assistance in Road Accident Death Case|15|1|0|
+16|Payment of all kinds of Refund in Government College|15|1|0|
+24|Repairing of overhead tank and maintenance of chlorination plants|7|1|0|
+13|@pPayment for Owner's Timber – Malik Makbuza Kastha|30|1|0|
+13|Payment for Transport of Government Timber to Depot|30|1|0|
+9|CBG Project Facilitation Service|45|1|0|
+7|Providing Certified Copies of Records|15|1|0|
+7|Disposal of Applications Received for Record Inspection|7|1|0|
+26|Economically Weaker Section (EWS) Certificate|15|1|0|
+24|@vWork Order after Approval of the Tender|30|1|0|
+24|Disposal of Tenders|75|1|0|
+30|@pProtsahan Rashi for Meritorious Sportsperson|30|1|0|
+24|Information of Hand Pump Repair|5|1|0|
+16|Issue of Transfer Certificate and Character Certificate|7|0|0|
+30|@pAdmission and Selection Trial|30|1|0|
+30|@ptemporary usage of state-owned sports infrastructure for competitions and events|30|1|0|
+25|Permission for use of Right of Way of State Roads, CGRDC and National Highway Roads for utility Services (Electricity Cable/Gas pipeline, Petroleum pipeline, large drinking water pipeline etc.)|30|1|0|
+26|Central SC/ST Certificate|7|1|0|
+26|Central OBC Certificate|7|1|0|
+25|Online @uContractors for Construction Work Category A|45|1|0|
+25|@uContractors for Construction Category E,D,C and B|30|1|0|
+13|ONLINE PAYMENT OF REMUNERATION FOR TENDU PATTA / MFP|15|1|0|
+13|Refund of the security deposit upon completion of the work|7|1|0|
+13|To process the payment/settlement of transport bills|15|1|0|
+11|Allocation of Reservoirs/Pond on Royalty Basis|7|1|0|
+11|Insurance Fisheries|15|1|0|
+9|Granting exemption from the Supervisor Examination|60|1|1|6
+27|Prime Ministers Employment Generation Programme|0|0|1|^pmegp.msme.gov.in/Home/HomePage
+29|National Family Benefit Scheme|0|1|1|14
+29|Divyangjan Chhatrvritti Yojana|0|1|1|21
+29|Divyangjan Shiksha Protsahan Yojana|0|1|1|14
+29|Civil Services Incentive Scheme|0|0|1|14
+29|Mukhyamantri pension Scheme|0|1|1|14
+0|Issuance and renewal of license for sale of seeds of horticultural crops (after receiving the application along with complete supporting documents)|0|0|1|^cghorticulture.gov.in/bts/#/login
+8|Mobile Tower Approval|0|0|1|1
+9|Approval of Electrical Installation Drawings under Regulations 32, 36 and 43 of the Electricity Regulations (Measures Relating to Safety and Electric Supply), 2010|30|0|1|1
+9|Inspection / Permission of Electrical Installation Drawings under Regulations 32, 36 and 43 of the Electricity Regulations (Measures Relating to Safety and Electric Supply), 2010|30|0|1|1
+3|@uCooperative Societies|45|1|1|^coop.cg.gov.in/
+36|@pWater Allotment|0|1|1|1
+20|Original Stamping and Re-Verification of weighing and measuring instruments|15|1|1|12
+20|New @uManufacturer under Legal Metrology|15|1|1|12
+20|New @uDealer under Legal Metrology|15|1|1|12
+20|New @uRepairer under Legal Metrology|15|1|1|12
+26|Change of Land Use|90|0|1|1
+9|NEW SERVICE CONNECTION - LT INDUSTRIAL (RURAL)|90|1|1|2
+9|NEW SERVICE CONNECTION - HT INDUSTRIAL|51|1|1|2
+18|Building Permission|30|1|1|1
+18|Plinth inspection|8|0|1|1
+18|Occupancy Certificate|7|0|1|1
+17|Fire NOC Service|30|1|1|1
+17|Post-Construction Fire NOC|30|1|1|1
+17|Post-Construction Fire NOC Renewal|30|0|1|1
+18|Authorisation under Hazardous Waste Rules|60|1|1|1
+18|Authorization under E-waste Rules|60|1|1|1
+18|Authorization under Bio medical waste Rules|60|1|1|1
+18|Consent to Establish|60|0|1|1
+18|Consent to Operate|60|0|1|1
+18|Authorisation Renewal under Hazardous Waste Management Rules|60|1|1|1
+18|Renewal of Authorisation under E-Waste Management Rules|60|1|1|1
+18|Authorisation Renewal under Bio-Medical Waste Management Rules|60|1|1|1
+18|Renewal of Consent to Operate|60|0|1|1
+18|Authorisation under Municipal Solid Waste Rules|60|1|1|1
+18|Authorisation under Construction and Demolition Waste Management Rules|0|1|1|1
+18|Renewal of Authorisation under Municipal Solid Waste Rules|60|1|1|1
+18|Renewal of Authorisation under Construction and Demolition Waste Management Rules|0|1|1|1
+18|@ucontracts related to plots / buildings|30|1|1|^cghb.gov.in/
+18|Sharing Information Related to Pending Instalments|30|1|1|22
+18|Disposal of completed applications and EMD related to plots / buildings|30|0|1|^cghb.cg.nic.in/Citizen-portal/login.aspx
+18|Allotment of Plots / Buildings after Lottery|30|1|1|22
+18|Addition of new names on leased / sold properties|30|0|1|^cghb.cg.nic.in/
+18|@vownership letter after deposition of final installment|30|0|1|22
+9|Electricity Bill Payment|0|0|1|^web.cspdcl.co.in/#/QuickBillPayment
+18|Building Permission tracking services|0|1|1|^navaraipuratalnagar.com/wps/portal/nrda/citizen-services/building-permission/
+31|Apply for Government Jobs vacancies online|0|0|1|^vyapamprofile.cgstate.gov.in/online/
+5|Appointment for Registration under the Indian Registration Act|0|0|1|^www.ngdrs.cg.gov.in/NGDRS_CG/Users/citizenregistration
+23|Birth Certificate|15|1|1|25
+14|Check examination results online/Online result display|0|0|1|^vyapamcg.cgstate.gov.in/Post?PostID=TETRESULTALLYEAR
+23|Child Registration|0|0|1|25
+23|Death Certificate|15|1|1|25
+31|Employee Registration|0|0|1|57
+33|Travel Agency Registration|0|0|1|^cgtransport.gov.in/CGTD_TravelAgency/TravelAgency.aspx
+9|Load change/ Category change|0|1|1|2
+17|Missing Person Registration|0|0|1|^dashboard.cgpolice.gov.in/MissingPersonSearch/
+18|NOC for new establishments|30|1|1|^albpms-dtcp.cgstate.gov.in/BPAMSClient/
+28|Online @pScholarship|0|0|1|21
+10|Online Bidder Enrolment|0|0|1|59
+10|Online Bid / Proposal Submission|0|0|1|59
+17|Online Complaint Registration|0|0|1|^citizen.cgpolice.gov.in/citizen/
+17|Raise Refund request in case of Money lost in Cyber Crime and found restorable|0|0|1|^mrm-ncrp.mha.gov.in/raise-request
+5|Online Land/Property Registration|7|0|1|^ngdrs.cg.gov.in/
+10|Online Payment of Traffic Violation|0|0|1|^echallan.cg.gov.in/newuser.jsp
+15|Online Registration System for OPD Appointment|0|0|1|^ors.gov.in/orsportal/selectAppointment
+15|Patient Registration|0|0|1|^ors.gov.in/orsportal/
+17|Report Other Cyber Crimes|0|0|1|60
+26|Record of Rights (ROR)|0|0|1|^revenue.cg.nic.in/missal/
+17|Request for FIR copy|0|0|1|^dashboard.cgpolice.gov.in/CCTNS_Citizen_Portal/Citizen_Login.jsp
+28|School Registration|0|0|1|32
+28|Scholarships for students|0|0|1|21
+10|Tender Result Announcement|0|0|1|^eproc.cgstate.gov.in/CHEPS/security/getSignInAction.do
+26|@pRecord Correction (Section 115) (Revenue Court)|0|0|1|9
+26|Land Demarcation (Revenue Court)|90|0|1|9
+26|@pMutation (Land Rights)|90|1|1|9
+26|@pPartition of Land Holding (Land Rights)|0|0|1|9
+26|Transfer of Mutation Application from Gram Panchayat to Revenue Court (Land Rights)|0|0|1|9
+26|@pMoney Lending License (Revenue Court)|0|0|1|9
+26|Apply for Land Reassessment|0|0|1|9
+26|Land Use Application Status|0|0|1|9
+26|Case Land Details|1|1|1|9
+15|Human Organ Transplant Procedure/Case|30|1|1|^notto.mohfw.gov.in/
+15|@jSub-Health Centre|7|1|1|26
+15|@jPrimary Health Centre|7|1|1|26
+15|@jCommunity Health Centre|7|1|1|26
+15|@jDistrict Hospital|7|1|1|26
+15|@jCivil Hospital|7|1|1|26
+15|Licence to Manufacture Medicines|60|1|1|27
+15|Renewal of Licence Issued for Manufacturing Medicines|30|1|1|27
+15|Licence for Sale and Storage of Medicines|60|0|1|27
+15|Retention of Licence Issued for Sale and Storage of Medicines|30|0|1|27
+15|For licensing of blood centers|0|0|1|^statedrugs.gov.in/SFDA/bloodBankRegistration
+15|Renewal of Licence Issued for Blood Centres|0|0|1|27
+15|Licence to Manufacture and Sell Medical Devices|90|1|1|61
+15|Retention of Licence Issued for Manufacturing and Selling Medical Devices|30|1|1|61
+15|Licence for Manufacturing / Selling / Storing Food Items|60|1|1|^foscos.fssai.gov.in/
+15|For registration for manufacturing/ selling/storing food items|60|1|1|^foscos.fssai.gov.in/apply-for-lic-and-reg
+15|Renewal of Licence Issued for Manufacturing / Selling / Storage of Food Items|30|1|1|62
+15|For renewal of registration issued for manufacturing/selling/storage of food items|30|1|1|62
+26|Re-determination of Residential Area / Residential Colony / Public Project / Institutional Project under Section 59 (as per T & CP Master Plan Land Use)|12|1|1|9
+34|Hostel/Ashram Scholarship|0|1|1|^hmstribal.cg.nic.in/
+34|National Scholarship Portal|0|1|1|21
+31|@pDegree/ Diploma Certificate for Engineering College and Polytechnic|0|1|1|30
+31|@pRevaluation of Answer Copies for Engineering College/ Polytechnic|0|1|1|30
+31|@pSyllabus Certification|0|0|1|^csvtu.ac.in/ew/programs-and-schemes/
+31|@pMigration Certificate for Engineering College/Polytechnic|0|1|1|30
+31|@pCorrected Diploma Certificate|0|1|1|30
+31|@pConsolidated Marks Sheet for Engineering College/Polytechnic|0|1|1|63
+22|Issue of Job Card to Unskilled Labourers under VB-GRAMG|0|0|1|64
+22|Providing Employment to Unskilled Labourers (VB-GRAMG)|0|0|1|64
+13|Issuance/Disposal of Transport Permits for timber belonging to a landowner (for timber harvested in accordance with regulations, excluding species exempted from permit requirements)|10|1|1|31
+13|Issuance/Disposal of Sanction Orders for sold forest produce (following the full payment of the prescribed amount)|7|1|1|33
+13|Issuance/Disposal of Work Orders for the disposal of sold forest produce (upon confirmation of receipt of payment)|3|1|1|33
+13|Refund/Disposal of the Security Deposit (EMD) of unsuccessful bidders|5|1|1|33
+13|Issuance/Disposal of Sanction Orders for sold forest produce (following the deposit of 25% of the total amount) (Forest Development Corporation)|7|1|1|65
+13|Issuance/Disposal of Work Orders for the disposal of sold forest produce (upon confirmation of receipt of the full amount) (Forest Development Corporation)|3|1|1|^www.cgfdceauction.in/
+13|Refund/Disposal of the Security Deposit (EMD) of unsuccessful bidders (following the cancellation of the lot) (Forest Development Corporation)|5|1|1|65
+17|Lost Item / Document Registration (Stolen/Lost v. Seized Mobile)|0|0|1|^dashboard.cgpolice.gov.in/StolenLostv.SeizedMobile/
+17|Stolen Vehicle Search (Stolen/Lost v. Seized Vehicle)|0|0|1|^dashboard.cgpolice.gov.in/StolenLostv.SeizedVehicle/?
+17|Police Verification Certificate (PVC) - (Character Certificate Request & Employee verification )|0|0|1|^dashboard.cgpolice.gov.in/citizen/login.htm?lang=en
+17|Missing / Found Person Report (Missing Person Search with Unidentified Dead body matching)|0|0|1|^dashboard.cgpolice.gov.in/MissingPersonVsUIDB/
+17|Permission for Public Assembly / Procession (Potest/Strike Request & Procession Request)|0|0|1|53
+17|Emergency Support (112) -(Emergency Response (CG DIAL-112))|0|0|1|^ct.erss.in/
+0|Power driven agricultural machinery andequipment - Sub-Mission on Agricultural Mechanization (SMAM) component-1|30|1|1|34
+0|Drip and sprinkler - Pradhan Mantri Krishi Sinchayee Yojana (Per Drop More Crop)|30|0|1|34
+0|Irrigation Pump- Shakambhari Yojna|30|1|1|34
+29|Divyangjan Vivah Protsahan Yojana|0|1|1|^sw.cg.nic.in/mis/MerriageRegForm.aspx
+17|Add Tenant/PG Verification Detail|30|1|1|66
+17|Add Domestic Help Verification Request|0|0|1|66
+15|Grant / Renewal of Licence for Manufacturing Drugs by the Drug Licensing Authorities of the Administration|0|1|1|^www.e-aushadhi.gov.in/licensee_applicantsignup
+33|Apply for Change of Address in DL|15|1|1|^sarathi.parivahan.gov.in/sarathiservice/envaction.do
+33|New Conductor License|15|1|1|^sarathi.parivahan.gov.in/sarathiservice/NewCLHome.do
+31|@vduplicate marksheets at ITI|0|1|1|67
+37|AWW/AWH E-Bharti Application|89|0|1|^aww.e-bharti.in/
+37|Mahtari Vandan Yojana - Disbursment Status / Apllication Status|0|0|1|^mahtarivandan.cgstate.gov.in/
+31|Duplicate mark sheets for trainees with disabilities in ITIs|0|1|1|67
+18|@vAllotments after Lottery for Building / Plot Allotment|0|1|1|22
+18|Providing information on installments due|0|1|1|22
+9|@vNew "A" Class Electrical Contractor License|30|1|1|35
+2|Voter ID Card - Election Commission of India|0|0|1|^voters.eci.gov.in/
+2|Aadhaar Services - UIDAI|0|0|1|^uidai.gov.in/en/
+9|@s (Below 500 KVA) under Regulations 32, 30, and 43 of the Electrical Regulations (Measures Relating to Electrical Safety and Supply), 2010|30|1|1|35
+9|@s (Above 500 KVA) under Regulations 32, 30, and 43 of the Electrical Regulations (Measures Relating to Electrical Safety and Supply), 2010.|31|1|1|35
+16|@oICFAI University|0|1|1|^www.iuraipur.edu.in/examination-results
+16|@oGovt. Digvijay Autonomous College|0|1|1|^digvijay.autonomous.co.in/default.aspx
+16|@oITM University|0|1|1|^www.itmuniversity.org/iqac/result-declaration/
+16|@oIndian Institute of Technology, Bhilai|0|1|1|^www.iitbhilai.ac.in/index.php?pid=non_teaching_25_tech
+16|@oOP Jindal University|0|1|1|^www.opju.ac.in/welcome-to-university-examination-department
+16|@oIndian Institute of Management Raipur|0|1|1|^iimraipur.ac.in/announcements/
+16|@oShri Davara University|0|1|1|^sduerp.opencompas.com/
+16|@oBhilai Institute of Technology|0|1|1|^erp.bitdurg.ac.in/Login.jsp
+16|@oMATS University, Raipur|0|1|1|^erp.matsuniversity.ac.in/login.htm
+16|@oShaheed Nandkumar Patel Vishwavidyalaya|0|1|1|^onlineresult.in/cg/snpv
+16|@oShri Shankaracharya Professional University|0|1|1|^exam.sspubhilai.com/results.php
+16|@oShri Rawatpura Sarkar University|0|1|1|^sruraipur.ac.in/sru/news
+16|@oPRISM School of Business & Entrepreneurship|0|1|1|^www.prismschool.ac.in/
+16|@oNational Institute of Technology, Raipur|0|1|1|^www.nitrr.ac.in/results.php
+16|@oAtal Bihari Vajpayee Vishwavidyalaya (formerly Bilaspur Vishwavidyalaya)|0|1|1|^old.bilaspuruniversity.ac.in/results.php
+16|@oAAFT University of Media and Arts|0|1|1|^student.aaft.com/v2/?id=65e2be3abaa8f741b391a142
+16|@oPt. Deendayal Upadhyay Memorial Health Science and Ayush University of Chhattisgarh|0|1|1|^www.ddumhsaucg.ac.in/
+16|@oAll India Institute of Medical Sciences, Raipur|0|1|1|^www.aiimsraipur.edu.in/user/student-results.php
+16|@oShaheed Mahendra Karma Vishwavidyalaya, Bastar|0|1|1|^smkvbastar.in/result.php
+16|@oSant Gahira Guru Vishwavidyalaya, Sarguja|0|1|1|^www.sggcg.in/public/home/search_rvrt_result
+16|@oAmity University, Chhattisgarh|0|1|1|^portal.amity.edu/NewOnlineForm/Candidate/SignIn
+16|@oPt. Ravishankar Shukla University, Raipur|0|1|1|^exam.prsuuniv.in/prsuresult/login
+16|@oGovt. J. Yoganandam Chhattisgarh College, Autonomous|0|1|1|^cgcollege.org/Result_NEP.aspx
+16|@oBharti Vishwavidyalaya, Durg|0|1|1|^online.bhartiuniversity.org/student/
+16|@oPt. Sundarlal Sharma (Open) University Chhattisgarh|0|1|1|^pssou-result.mgedinso.com/
+16|@oChhattisgarh Kamdhenu Vishwavidyalaya|0|1|1|^cgkvmis.cg.nic.in/studentlogin.aspx
+16|@oIndira Kala Sangit Vishwavidyalaya, Khairagarh|0|1|1|^www.iksv.ac.in/
+16|@oRajeev Gandhi Govt. Postgraduate Autonomous College|0|1|1|^rgpgcapur.onlineexamforms.com/
+16|@oChhattisgarh Swami Vivekanand Technical University, Bhilai|0|1|1|^csvtu.ac.in/ew/result-reg-supply/
+16|@oRungta International Skills University|0|1|1|^rungta.ac.in/
+16|@oKalinga University, Raipur|0|1|1|^kusis.kalingauniversity.edu.in/
+16|@oDr. C. V. Raman University, Kota Bilaspur|0|1|1|^cvru.ac.in/results
+16|Mark Sheet of Government Nagarjuna PG College of Science, Autonomous|0|1|1|^www.gnscr.ac.in/result.aspx
+16|@oKushabhau Thakre Patrakarita Avam Jansanchar Vishwavidyalaya, Raipur|0|1|1|^ktujm.onlineexamforms.com/result/
+16|@oGovt. V.Y.T. PG Autonomous College, Durg|0|1|1|^www.govtsciencecollegedurg.ac.in/Result.aspx
+17|Report Online Financial Fraud|0|0|1|60
+16|@oGuru Ghasidas Vishwavidyalaya, Bilaspur|0|1|1|^ggv.samarth.edu.in/index.php/site/login
+16|@oHemchand Yadav University, Durg|0|1|1|^durg.ucanapply.com/result-details
+16|@oDr. Shyama Prasad Mukherjee International Institute of Information Technology, Naya Raipur|0|1|1|^www.iiitnr.ac.in/
+16|@oMaharishi University of Management and Technology, Bilaspur|0|1|1|^mumt.org/results
+16|@oHidayatullah National Law University, Raipur|0|1|1|^hnlu.ac.in/results/
+16|@oIndira Gandhi Krishi Vishwavidyalaya, Raipur|0|1|1|^igkv.ac.in/web/AuthenticationStudent.aspx
+17|Report Women & Children related Cyber Crime|0|0|1|^cybercrime.gov.in/Webform/Index.aspx
+16|@oMahatma Gandhi Udyanikee Evam Vanikee Vishwavidyalaya, Durg|0|1|1|^mguvv.ac.in/Website/StudentLogin_angular.aspx
+2|Passport Seva - Ministry of External Affairs|0|0|1|^www.passportindia.gov.in/
+2|PAN Services Portal - Ministry of Finance|0|0|1|^pan.utiitsl.com/
+2|Birth Certificate - Ministry of Home Affairs|0|0|1|25
+2|Death Certificate - Ministry of Home Affairs|0|0|1|25
+2|PM-KUSUM Scheme - Ministry of New and Renewable Energy|0|0|1|^pmkusum.mnre.gov.in/
+2|PM Vishwakarma Yojana - Ministry of Micro, Small and Medium Enterprises (MSME)|0|0|1|^pmvishwakarma.gov.in/
+2|Uttar Pradesh Farmer Registry (Agri Stack) - Ministry of Agriculture and Farmers Welfare|0|0|1|^upfr.agristack.gov.in/farmer-registry-up/#/
+2|PM SVANidhi Yojana - Ministry of Housing and Urban Affairs|0|0|1|^www.pmsvanidhi.mohua.gov.in/
+2|PM Awas Yojana (Urban) - Ministry of Housing and Urban Affairs|0|0|1|^pmaymis.gov.in/
+2|PM Awas Yojana (Rural) - Ministry of Rural Development|0|0|1|^pmayg.nic.in/
+2|Ayushman Bharat Yojana (Health Insurance) - Ministry of Health and Family Welfare|0|0|1|^abdm.gov.in/
+2|Income Tax Portal - Ministry of Finance|0|0|1|^www.incometax.gov.in/iec/foportal/
+2|PM Kisan Samman Nidhi - Department of Agriculture and Farmers Welfare|0|0|1|^pmkisan.gov.in/
+2|Employees' Provident Fund Organisation (EPFO) - Ministry of Labour and Employment|0|0|1|^www.epfindia.gov.in/
+2|Employees' State Insurance Corporation (ESIC) - Ministry of Labour and Employment|0|0|1|^www.esic.gov.in/
+2|e-Shram Portal - Ministry of Labour and Employment|0|0|1|^eshram.gov.in/
+2|Ayushman Bharat Health Account (ABHA Card) - Ministry of Health and Family Welfare|0|0|1|^abha.abdm.gov.in/
+17|Block/Unblock your lost / stolen mobile handset|0|0|1|^ceir.sancharsaathi.gov.in/Request/CeirUserBlockRequestDirect.jsp
+27|@uWeaver Cooperative Societies|30|1|1|1
+31|Employer (Rojgar Mela Registration)|7|1|1|15
+31|Employer (Registration under the CNV Act)|7|1|1|15
+9|Transfer of ownership (Name transfer)|60|1|1|2
+5|@vprovisional registration certificate|0|1|1|36
+5|issuance of permanent registration certificate|15|1|1|36
+34|@gDisbursement of Scholarship to Students' Bank Accounts @i|0|1|1|7
+5|Amending the registration certificate|30|1|1|68
+34|@hInstitution Scrutiny & Forwarding to District (from Date of Application) @i|0|1|1|7
+5|@vdeclaration Forms C and Form F|3|1|1|68
+34|@hPhysical Verification, Approval & Proposal to State Headquarters @i|0|1|1|7
+5|Issuing a refund order|60|1|1|^ekoshonline.cg.gov.in/erefund/
+5|Approval/rejection of gst registration (adhaar authenticated)|7|1|1|19
+34|@gInstitution Scrutiny & Forwarding to District (from Date of Application) @i|0|1|1|7
+5|Approval/rejection of gst registration (adhaar not authenticated)|30|1|1|19
+34|@gPhysical Verification, Approval & Proposal to State Headquarters @i|0|1|1|7
+5|Amendment of gst registration-core fields|15|1|1|19
+5|Amendment of gst registration-non-core fields|0|1|1|19
+9|Fuse off call-Urban Area|1|1|1|2
+5|Cancellation of GST Registration|30|1|1|19
+9|Fuse off call-Rural Area|1|1|1|2
+5|Revocation of cancellation of gst registration|30|1|1|19
+9|Restoration of electricity supply in rural areas|2|1|1|2
+9|Restoration of electricity supply in urban areas|1|1|1|2
+5|Tax refund under section 54(5), 54(6), 54(7) and 54(10) of gst,- (i) in cases where the amount of refund does not exceed rs. 5 lakh.|60|1|1|19
+9|@pLT/HT/Temporary connection, where extension is not required|30|1|1|16
+9|Reduction of contract/sanctioned load in LT connection|30|1|1|2
+0|@pGrant of Licence under Section 32 of the Chhattisgarh State Agricultural Produce Market Act, 1972|45|1|1|^agriportal.cg.nic.in/manditrade
+0|@pEntry of Farmer Vehicles and Agricultural Produce at Mandi Premises Gate|0|1|1|^agriportal.cg.nic.in/emandi
+31|New Employer Registration (CSSDA)|15|1|1|^cssda.cg.nic.in/Global/EmployerRegistrationForm.aspx
+31|Online Vocational Training Provider (VTP) Registration – MMKVY|35|1|1|^cssda.cg.nic.in/Global/VTP_Reg_Form.aspx
+31|Training Certificate under Mukhya Mantri Kaushal Vikas Yojana (MMKVY)|0|0|1|^cssda.cg.nic.in/Global/PrintYourCertificate.aspx
+26|Disposal of Land Diversion Cases under Section 172|30|1|1|9
+34|@hDisbursement of Scholarship to Students' Bank Accounts @i|0|1|1|7
+26|Permission for Transfer of Land under Section 165(7-B) of the Land Revenue Code|45|1|1|9
+26|Permission for Tree Felling|15|1|1|9
+17|Automobile Enquiry|0|0|1|10
+17|Modification of Permission for Procession Request|0|0|1|10
+17|Modification of Request for Permission for Protest/Strike|0|0|1|10
+17|Protest/Strike Registration Request|0|0|1|10
+17|Modification of Request for Permission for Event/Performance|0|0|1|10
+34|Admission to Pre-Matric Hostels and Ashrams @i|0|1|1|7
+34|@hDistrict Verification & Proposal to State Headquarters @i|0|1|1|7
+34|Admission to Post-Matric Hostels and Ashrams @i|0|1|1|7
+34|Disbursement of Food Assistance under the Hostel Meal Assistance Scheme @i|0|1|1|7
+17|Event/Performance Request Registration|0|0|1|10
+34|Financial Assistance for Laptop to Students of Prayas Residential Schools @i|0|1|1|7
+34|Financial Assistance under the Chief Minister Higher Education Incentive Scheme @i|0|1|1|7
+34|@gInstitution Verification & Forwarding to District Office @i|0|1|1|7
+17|C-Form Request|0|0|1|10
+34|@gDistrict Verification & Proposal to State Headquarters @i|0|1|1|7
+34|@hInstitution Verification & Forwarding to District Office @i|0|1|1|7
+17|Modification of Character Certificate Request|0|0|1|10
+17|Add Character Certificate Request|0|0|1|10
+17|Modification of Employee Verification Request|0|0|1|10
+17|Add Employee Verification Request|0|0|1|10
+17|Modification of Tenant Verification Request|0|0|1|10
+17|Modification of Domestic Help Verification Request|0|0|1|10
+16|@lPt. Ravishankar Shukla University, Raipur|7|0|1|37
+16|@lJagrani Devi University|7|0|1|38
+16|@lAtal Bihari Vajpayee Vishwavidyalaya, Bilaspur|7|0|1|^exam.bucgexam.in/public/registratin/duplicate_marksheet
+16|@lAnjaneya University|7|0|1|39
+16|@lISBM University|7|0|1|40
+16|@lShaheed Nandkumar Patel Vishwavidyalaya|7|0|1|^www.snpvraigarh.in/public/registratin/duplicate_marksheet
+16|@lBharti University, Durg|7|0|1|^budurg.symphonyx.in/student/login
+16|@lShaheed Mahendra Karma Vishwavidyalaya, Bastar|7|0|1|41
+16|@lShri Davara University|7|0|1|42
+16|@mPt. Ravishankar Shukla University, Raipur|7|0|1|37
+16|@lITM University Raipur|7|0|1|43
+16|@lPt. Sundarlal Sharma (Open) University Chhattisgarh, Bilaspur|7|0|1|44
+16|@lSant Gahira Guru Vishwavidyalaya, Surguja|7|0|1|^www.sggcg.in/public/registratin/duplicate_marksheet
+16|@mJagrani Devi University|7|0|1|38
+16|@mAtal Bihari Vajpayee Vishwavidyalaya, Bilaspur|7|0|1|^exam.bucgexam.in/public/registratin/migration_certificate
+16|@mAnjaneya University|7|0|1|39
+16|@mShaheed Nandkumar Patel Vishwavidyalaya|7|0|1|^www.snpvraigarh.in/public/registratin/migration_certificate
+16|@mISBM University|7|0|1|40
+16|@mBharti University, Durg|7|0|1|69
+16|@mShaheed Mahendra Karma Vishwavidyalaya, Bastar|7|0|1|41
+16|@mMATS University, Raipur|7|0|1|70
+16|@mSant Gahira Guru Vishwavidyalaya, Surguja|7|0|1|^www.sggcg.in/public/registratin/migration_certificate
+16|@mShri Davara University|7|0|1|42
+16|@mITM University Raipur|7|0|1|43
+16|@mHemchand Yadav Vishwavidyalaya, Durg|7|0|1|71
+16|@mPt. Sundarlal Sharma (Open) University Chhattisgarh, Bilaspur|7|0|1|44
+16|@nJagrani Devi University|7|0|1|38
+16|@nAnjaneya University|7|0|1|39
+16|@nISBM University|7|0|1|40
+16|@nBharti University, Durg|7|0|1|69
+16|@nShri Rawatpura Sarkar University|7|0|1|^sruraipur.ac.in/superadmin/apply_degree.php
+16|@nPt. Ravishankar Shukla University, Raipur|7|0|1|37
+16|@nMATS University, Raipur|7|0|1|70
+16|@nAtal Bihari Vajpayee Vishwavidyalaya, Bilaspur|7|0|1|^exam.bucgexam.in/public/registratin/provisional_certificate
+16|@nShri Davara University|7|0|1|42
+16|@nShaheed Nandkumar Patel Vishwavidyalaya|7|0|1|^www.snpvraigarh.in/public/registratin/provisional_certificate
+16|@nShaheed Mahendra Karma Vishwavidyalaya, Bastar|7|0|1|41
+16|@nSant Gahira Guru Vishwavidyalaya, Surguja|7|0|1|^www.sggcg.in/public/registratin/provisional_certificate
+16|@nHemchand Yadav Vishwavidyalaya, Durg|7|0|1|71
+16|@nITM University Raipur|7|0|1|43
+16|@nPt. Sundarlal Sharma (Open) University Chhattisgarh, Bilaspur|7|0|1|44
+16|BPL Scholarship|0|0|1|^scholarships.gov.in/ApplicationForm/
+9|Transfer of ownership (Name transfer along with change of category)|60|1|1|2
+5|FL-4(A) Commercial Club Licence (Renewal)|30|1|1|1
+9|Billing complaints (Rural Area)|15|1|1|2
+9|Billing complaints (Urban Area)|7|1|1|2
+9|Complaint regarding non-receipt of bills to consumers|3|1|1|2
+9|Replacement of burnt meter|7|1|1|2
+4|@rClinical Trial expenditure reimbursement|60|1|1|0
+9|Replacement of defective meter|30|1|1|2
+9|Meter complaint (Rural Area)|12|1|1|2
+5|FL-5 Occasional Licence (For Sale) (New Licence)|5|1|1|1
+5|FL-5A Occasional Licence (For Consumption) (New Licence)|5|1|1|1
+9|Meter complaint (Urban Area)|7|1|1|2
+5|(1) D-1 Distillery Licence (2) FL-9/9A Bottling Licence (3) KH-1 Brewery Licence (4) W-3 Winery Licence (5) CS-1(A) Licence (New Licence)|175|1|1|1
+9|Renewal of Class "A" Electrical Contractor Licence|15|1|1|6
+9|Conversion from high-tension (HT) to low-tension (LT)|90|1|1|2
+9|Conversion from low-tension (LT) to high-tension (HT)|141|1|1|2
+9|@pnew high-tension (HT) connection|141|1|1|16
+9|New LT agricultural connection where line extension is required, full payment of line expenses is done, but an accessible approach path to premises is not available|90|1|1|16
+9|New LT agricultural connection where line extension is required, full payment of line expenses is done, and an accessible approach path to premises is available|90|1|1|16
+9|New LT connection (excluding agriculture) where line extension is required.|90|1|1|16
+9|Providing newlow-tension (LT) connection in rural areas (above 10 kW and up to 50 kW) where line extension is not required.|15|1|1|16
+9|Providing new low-tension (LT) connection in rural areas (up to 10 kW load) where line extension is not required .|15|1|1|16
+9|Providing new low-tension (LT) connection in urban areas (above 10 kW and up to 50 kW) where line extension is not required|7|1|1|16
+9|Providing New low-tension (LT) connection in urban areas (up to 10 kW load) where line extension is not required|7|1|1|16
+9|Exemption from Electricity Duty for new industries|30|1|1|6
+5|CS-6(B) Transport Permit|5|1|1|1
+5|FL-16(A) Transport Permit|5|1|1|1
+5|FL-3(B) Special Restaurant Bar Licence (New Licence)|20|1|1|1
+5|Excise Verification Certificate|21|1|1|1
+5|RS-2A Licence for Possession of Rectified Spirit for Use in Manufacturing Solid Extracts, Alkaloids and Distilled Chemicals (Renewal)|15|1|1|1
+5|FL-3(B) Special Restaurant Bar Licence (Renewal)|15|1|1|1
+5|RS-2A Licence for Possession of Rectified Spirit for Use in Manufacturing Solid Extracts, Alkaloids and Distilled Chemicals (New Licence)|15|1|1|1
+5|Time Limit for Issuance of Order after Hearing|0|1|1|1
+5|FL-4 (Civil Recreation House Licence) (New Licence)|35|1|1|1
+5|Time Limit for Issuing Hearing Notice by the Excise Commissioner|0|1|1|1
+5|FL-4 (Civil Recreation House Licence) (Renewal)|30|1|1|1
+5|Time Limit for Submission of Objections Received on Label/Brand Registration before the Excise Commissioner|5|1|1|1
+5|Label/Brand Registration|34|1|1|1
+5|FL-4(A) Commercial Club Licence (New Licence)|35|1|1|1
+5|Issue of Export Permit for Distilleries, Foreign Liquor Bottling Units, Breweries and Wineries Located in the State|7|1|1|1
+5|Approval for Export of Rectified Spirit (RS) from Distilleries Located in the State|7|1|1|1
+5|Issue of Import/Transport Permit for RS upon Approval for Import from Other States or Transport from Distilleries within the State|7|1|1|1
+5|Approval for Export of ENA/Other Alcoholic Substances from Distilleries Located in the State|7|1|1|1
+5|FL-10(B) @e (Renewal)|7|1|1|1
+5|FL-10(B) @e (New Licence)|14|1|1|1
+5|(1) D-1 Distillery Licence (2) FL-9/9A Bottling Licence (3) KH-1 Brewery Licence (4) W-3 Winery Licence (5) CS-1(A) Licence (Renewal)|30|1|1|1
+5|FL-10(A) @e (New Licence)|14|1|1|1
+5|FL-10(A) @e (Renewal)|14|1|1|1
+35|@vBuilding Completion cum Occupancy Certificate (Urban Area)|8|1|1|17
+35|Completion/Occupancy Level Inspection (Urban Area)|7|1|1|17
+35|@vPlinth Level Certificate (Urban Area)|8|1|1|17
+35|Plinth Level Site Inspection (Urban Area)|7|1|1|17
+35|Building Permission|30|1|1|17
+35|Road Cutting|30|1|1|^cbud.gov.in/
+35|@uProperty in Property Tax Register|7|1|1|^www.cgurbangis.in/
+5|Provision of certified copies (A) general application|4|1|1|36
+5|Provision of certified copies (B) Immediately (Urgent)|2|1|1|^evat.cg.gov.in/eServices/
+16|@kPt. Ravishankar Shukla University, Raipur|0|1|1|^exam.prsuuniv.in/prsuadm/login
+16|@kAtal Bihari Vajpayee Vishwavidyalaya, Bilaspur|0|1|1|^exam.bucgexam.in/
+16|@kShaheed Nandkumar Patel Vishwavidyalaya, Raigarh|0|1|1|^www.snpvraigarh.in/
+16|@kShaheed Mahendra Karma Vishwavidyalaya, Bastar|0|1|1|^smkvb.ucanapply.com/registration?appid=APP00001
+16|@kSant Gahira Guru Vishwavidyalaya, Surguja|0|1|1|^www.sggcg.in/public/home/admission/
+16|@kHemchand Yadav Vishwavidyalaya, Durg|0|1|1|^durg1.ucanapply.com/univer/public/available-seat?app_id=UElZMDAwMDAyOA==
+16|@kPt. Sundarlal Sharma (Open) University Chhattisgarh, Bilaspur|0|1|1|^pssou.net/portal/panel_student_signup
+16|@kITM University, Raipur|0|1|1|^itmraipur.nopaperforms.com/
+16|@kIndira Kala Sangit Vishwavidyalaya, Khairagarh|0|1|1|^www.iksv.ac.in/portal/registration-form-academic-session-2026-27-amended-form
+16|@kKushabhau Thakre Patrakarita Avam Jansanchar Vishwavidyalaya, Raipur|0|1|1|^ktujm.ac.in/ktu/university/admission
+16|@kShri Davara University|0|1|1|^sduerp.opencompas.com/superadmin/visitor_university.php?schoolid=319
+16|@kMATS University, Raipur|0|1|1|^apply.matsuniversity.ac.in/
+16|@kShri Rawatpura Sarkar University|0|1|1|^sru.sruraipur.ac.in/superadmin/visitor_university.php?schoolid=220
+16|@kBharti University, Durg|0|1|1|^online.bhartiuniversity.org/
+16|@kISBM University|0|1|1|^isbmuniversity.edu.in/apply-online
+16|@kAnjaneya University|0|1|1|^admission.anjaneyauniversity.ac.in/
+16|@kJagrani Devi University|0|1|1|^exam.jagranideviuniversity.in/public/home/admission/1
+16|@kKrishna Vikas Global University, Raipur|0|1|1|^kvgu.ac.in/Admissions/Apply
+16|@kColumbia Professional University|0|1|1|^cpu.ac.in/admission-form.php
+16|@kO. P. Jindal University|0|1|1|^apply.opju.ac.in/
+16|@kShri Shankaracharya Professional University|0|1|1|^sspubhilai.ac.in/Online_Admission
+16|@kAAFT University Of Media And Arts|0|1|1|^admissions.aaft.edu.in/
+16|@kAmity University, Raipur|0|1|1|^portal.amity.edu/NewOnlineForm/Candidate/SignUp
+16|@kRungta International Skills University|0|1|1|^admission.rungta.ac.in/
+16|@kKalinga University, Raipur|0|1|1|^admissions.kalingauniversity.ac.in/
+16|@kDr. C.V. Raman University, Kota, Bilaspur|0|1|1|^cvru.ac.in/enquiry-form
+16|@kMaharishi University of Management and Technology, Bilaspur|0|1|1|^mumt.org/registration
+16|@kKK Modi University|0|1|1|^admissions.kkmu.edu.in/
+16|@kICFAI University|0|1|1|^iuraipur.edu.in/admissions/2026/
+16|@kGovt. Digvijay Autonomous College, Rajnandgaon|0|1|1|^digvijay.autonomous.co.in/ApplicationForm.aspx
+16|@kGovt. VYTPG PG Autonomous College, Durg|0|1|1|^student.govtsciencecollegedurg.ac.in/StudentRegistration.aspx
+16|@kGovernment Nagarjuna Post Graduate College of Science, Raipur|0|1|1|^online.gnscr.ac.in/ApplicationForm.aspx
+16|@kRajeev Gandhi Govt. P.G. Autonomous College, Ambikapur|0|1|1|^rgpgcapur.onlineexamforms.com/ApplicationForm.aspx
+16|@kGovt. J. Yoganandam Chhattisgarh College, Raipur|0|1|1|^online.cgcollege.org/ApplicationForm.aspx
+16|@kGovt. Kaktiya PG College, Jagdalpur|0|1|1|^student.gkpgcjdp.ac.in/
+16|@kGovernment E. Raghavendra Rao Postgraduate Science College, Bilaspur|0|1|1|^sciencecollegebilaspur.onlineexamforms.com/ApplicationForm.aspx
+16|@kGovt. Bilasa Girls P.G. (Auto) College, Bilaspur|0|1|1|^online.bilasagirlscollege.ac.in/Identity/Account/Register
+21|@vtransit pass(TP) for mineral transport of minor mineral sand|3|1|1|^epassapp.khanij.cgstate.gov.in/Home/Index
+21|@vroyalty paid Transit pass for minor mineral sand|10|1|1|^www.khanij.cgstate.gov.in/Home/Index
+21|End user registration|15|1|1|^userreg.khanij.cgstate.gov.in/EndUserRegistration/EndUserProfile/ProfileView
+21|Weighbridge Integration (Khanij Online Portal)|30|1|1|^userreg.khanij.cgstate.gov.in/WeightBridge/WBIndependent/IndependentRegistration
+31|Provisional Degree (CSVTU)|0|0|1|63
+31|Recording details, adding additional qualifications, or issuing a duplicate registration slip or identity card for a differently-abled applicant based on the Chhattisgarh domicile certificate submitted by them|0|1|1|15
+31|Providing information to registered applicants regarding interviews for vacancies notified by employers|6|1|1|15
+31|Providing guidance at the time of registration and furnishing personal information as requested by the applicant|0|1|1|15
+31|Redressal of complaints related to the Employment Office|15|1|1|15
+31|Investigation and redressal of complaints received from persons with disabilities relating to the Employment Office|0|1|1|15
+4|Forwarding of application for Controlled Raw Material to District Trade & Industries Centre and issuance of final recommendation letter|45|1|1|0
+4|Allotment of Government land other than Land Bank or notified industrial area|365|1|1|0
+4|Recommendation for Exemption from Electricity Duty|60|1|1|0
+4|@rZero Waste Incentive|60|1|1|0
+5|Tax refund under section 54(5), 54(6), 54(7) and 54(10) of gst,- (iii) in cases where the amount of refund does not exceed rs. 30 lakh.|60|1|1|8
+9|Granting exemption from the Wireman Examination|60|1|1|6
+4|@rreimbursement of duty/fee payable on new electric connection|60|1|1|0
+9|Renewal of “B” Class Electrical Contractor Licence|15|1|1|6
+4|@rreimbursement of Effluent Treatment Plant (ETP) expenditure|60|1|1|0
+4|Investment Promotion Sanction for establishment of Research & Development (R&D)|60|1|1|0
+9|@va new “B” Class Electrical Contractor Licence|30|1|1|6
+4|@rE.P.F. reimbursement|60|1|1|0
+4|@rreimbursement grant for Export Certification expenditure|60|1|1|0
+4|Permission for Land Mortgage|90|1|1|0
+4|Allotment of land of Land Bank|60|1|1|0
+4|Sending inspection report for recommendation of Controlled Raw Material|45|1|1|0
+4|@rEnvironmental Project Management Grant|60|1|1|0
+4|@rMargin Money Grant|60|1|1|0
+4|Sending inspection report for Industrial License cases|30|1|1|0
+4|Sending inspection report for permission of Change of Ownership|45|1|1|0
+4|@vDemand/Notice letter for land allotment|7|1|1|0
+4|@vDemand Note (Forpayment of 10% advance premium amount)|7|1|1|0
+4|Land Letter of Intent (LoI) (After payment of 10% advance premium amount mentioned in issued Demand Note)|7|1|1|0
+4|Allotment Order (After fulfillment of conditions mentioned in issued Land LoI and payment of remaining 90% premium amount mentioned therein)|7|1|1|0
+4|Execution of Lease Deed (After issuance of Allotment Order and payment of all amounts by the unit and submission for Lease Deed execution)|10|1|1|0
+4|Handing over Land Possession (After registration of Lease Deed)|7|1|1|0
+4|Water Supply Connection|14|1|1|0
+4|Prior permission for transfer of property of institutions under Section 21 of Chhattisgarh Societies Registration Act, 1973|30|1|1|20
+4|@uchange in the name and office of the principal place of business of Firm, @uopening or closing of a branch, @uchange in the name and address of a partner, @ualteration or dissolution of a Firm, and rectification of mistakes in the register, under the Indian Partnership Act, 1932|20|1|1|20
+4|@uAmendment of the Memorandum/Regulations/Bye-laws of the Society, @uchange in the name of the Society, and @uchange in the purpose of the Society, under the Chhattisgarh Societies Registration Act, 1973|10|1|1|20
+4|Inspection for registration of Boilers|30|1|1|0
+4|@vcertificate after inspection of Boilers|15|1|1|0
+4|Investigation in case of accident|15|1|1|0
+4|Welder Examination|30|1|1|0
+4|@vapproval as Boiler Manufacturer|30|1|1|0
+4|Renewal of approval as Boiler Manufacturer|15|1|1|0
+4|@vapproval as Boiler Erector/Repairer|30|1|1|0
+4|Renewal of approval as Boiler Erector/Repairer|15|1|1|0
+33|Update address in LL|10|1|1|4
+33|Update name in LL|10|1|1|4
+33|Update photo and signature in LL|0|0|1|4
+33|Issue of duplicate LL|10|1|1|4
+33|Update name in DL|15|1|1|4
+33|Update photo and signature in DL|15|1|1|4
+33|Issue international driving permit|30|1|1|4
+33|Surrender class of vehicle in DL|0|0|1|4
+33|Endorsement to drive vehicle carrying hazardous material|15|1|1|4
+33|Re-Assignment Of Vehicle|0|0|1|3
+33|Issue of driving license for defence dl holder|0|0|1|4
+33|Renewal of Registration Certificate|0|0|1|3
+33|Addition of class of vehicle for defence dl holder|0|0|1|4
+33|@vTrade Certificate|15|1|1|3
+33|Issue of psv badge to a driver|0|0|1|4
+33|Issue of duplicate psv badge|0|0|1|4
+33|Renewal of Trade Certificate|20|1|1|^vahan.parivahan.gov.in/vahanservice/vahan/ui/statevalidation/homepage.xhtml?statecd=Mzc2MzM2MzAzNjY0MzIzODM3NjIzNjY0MzY2MjM3NDM0Nw==
+33|Renewal of conductor licence|15|1|1|4
+33|Issue of duplicate conductor licence|20|1|1|4
+33|Conductor licence extract|0|0|1|4
+33|Fancy Number Booking (E-Auction)|0|0|1|3
+33|Update address in conductor licence|15|1|1|4
+33|Checkpost Tax Payment|0|0|1|3
+33|Update photo and signature in conductor licence|0|0|1|4
+33|Update name in conductor licence|0|0|1|4
+33|Motor Vehicle Road Tax Payment|0|0|1|3
+33|Endorsement another class of vehicle to driving licence|21|1|1|4
+33|@pGrant of No Objection Certificate (NOC) for Certificate of Registration|30|1|1|3
+33|Fitness Certificate|10|1|1|3
+33|@pissue of duplicate Certificate of Registration (RC)|15|1|1|3
+33|Alteration of Vehicle|15|1|1|3
+33|@pTemporary Permit|7|1|1|3
+33|@pTransfer of Ownership of motor vehicle|15|1|1|3
+33|Renewal of Registration|15|1|1|3
+33|Change in Address in Certificate of Registration|15|1|1|3
+33|Hypothecation Termination|30|1|1|3
+33|Conversion of Vehicle|15|1|1|3
+33|Issue of Duplicate Fitness certificate|0|0|1|3
+33|Issue of Duplicate Permit|15|1|1|3
+33|Issue of Fresh Permit (National Permit, goods permit and contract carriage permit)|15|1|1|3
+33|Permanent Surrender of Permit|15|1|1|3
+33|Renewal of Permit|0|0|1|3
+33|Renewal of Permit Authorisation|15|1|1|3
+5|Tax refund under section 54(5), 54(6), 54(7) and 54(10) of gst,- (ii) in cases where the amount of refund does not exceed rs. 30 lakh.|60|1|1|8
+33|View Registration Certificate (RC) particulars against fee|10|1|1|3
+33|Hypothecation Addition|30|1|1|3
+33|Hypothecation Continuation|0|0|1|3
+4|Commercial Production Certificate (Medium/Large)|60|1|1|0
+4|Exemption from Stamp Duty (Medium/Large)|30|1|1|0
+13|Obtaining license for wood-based|30|1|1|^www.forest.cg.gov.in/cgwbi/Account/Register
+4|Reimbursement of Registration Fee (Large)|60|1|1|0
+4|@uPartnership Firms under Section 59 of Indian Partnership Act, 1932 (District Office)|7|1|1|20
+4|@uSociety, Youth Club (Navyuvak Mandal), Mahila Mandal, Women's Self-Help Group under Section 7 of Chhattisgarh Societies Registration Act, 1973 (District Office)|15|1|1|20
+4|@rExemption from Mandi Tax (Medium/Large)|90|1|1|0
+4|@rFixed Capital Investment Subsidy (Medium/Large)|60|1|1|0
+4|@rInterest Subsidy (Medium/Large)|60|1|1|0
+4|@uPartnership Firms under Section 59 of Indian Partnership Act, 1932 (State Office)|7|1|1|20
+4|@rreimbursement of Water and Energy Efficiency expenditure (Medium)|60|1|1|0
+4|@rChhattisgarh Net State Goods and Service Tax (Net SGST) reimbursement grant (Medium/Large)|90|1|1|0
+4|@rChhattisgarh Transport Grant/Subsidy (Medium/Large)|60|1|1|0
+4|@uSociety, Youth Club (Navyuvak Mandal), Mahila Mandal, Women's Self-Help Group under Section 7 of Chhattisgarh Societies Registration Act, 1973 (State Office)|15|1|1|20
+4|@rChhattisgarh Industry Employment Grant (Micro/Small)|60|1|1|0
+4|@rProject Report Grant/Subsidy (Medium)|60|1|1|0
+4|@rTechnology Purchase Grant (Micro/Small)|60|1|1|0
+4|@rQuality Certification Grant (Medium)|60|1|1|0
+4|@rTechnical Patent Grant (Medium)|60|1|1|0
+4|@rTechnical Patent Grant (Micro/Small)|60|1|1|0
+4|@rQuality Certification Grant (Micro/Small)|60|1|1|0
+4|@rProject Report Grant/Subsidy (Micro/Small)|60|1|1|0
+4|@rTechnology Purchase Grant (Medium)|60|1|1|0
+4|@rChhattisgarh Transport Grant/Subsidy (Micro/Small)|60|1|1|0
+4|@rChhattisgarh Industry Employment Grant (Medium)|60|1|1|0
+4|@rChhattisgarh Net State Goods and Service Tax (Net SGST) reimbursement grant (Micro/Small)|90|1|1|0
+4|Commercial Production Certificate (Micro/Small)|60|1|1|0
+4|@rreimbursement of Water and Energy Efficiency expenditure (Micro/Small)|60|1|1|0
+4|Exemption from Stamp Duty (Micro/Small)|30|1|1|0
+4|@rInterest Subsidy (Micro/Small)|60|1|1|0
+4|@rFixed Capital Investment Subsidy (Micro/Small)|60|1|1|0
+4|Reimbursement of Registration Fee|60|1|1|0
+4|@rExemption from Mandi Tax (Micro/Small)|90|1|1|0
+19|Settlement of Reimbursement/Advance Claims of Insured Persons at the Directorate Level under Employees' State Insurance Services|30|1|1|28
+19|Settlement of Reimbursement/Advance Claims of Insured Persons at the Drawing and Disbursing Level under Employees' State Insurance Services|15|1|1|28
+19|@uPrincipal Employer @c.|15|1|1|^shramevjayate.cg.gov.in/Public/EstablishmentRegistration_New.aspx
+19|Settlement of Reimbursement/Advance Claims of Insured Persons at the Dispensary Level under Employees' State Insurance Services|15|1|1|28
+19|Amendment of Principal Employer Registration @c|15|1|1|^shramevjayate.cg.gov.in/Public/Amendment_PE_New.aspx?App_Type1=Contractor%20Registration%201970&App_Type=1970
+19|Medical Examination of Insured Persons and Distribution of Available Medicines at ESI Dispensary Level under Employees' State Insurance Services|3|1|1|^shramevjayate.cg.gov.in/shramik/Esis/
+19|Workers' Accidental Death Assistance Scheme under the Chhattisgarh Labour Welfare Board|30|1|1|28
+19|@pContractor Licence @c|15|1|1|^shramevjayate.cg.gov.in/Public/ContractirRegistration_New.aspx
+19|Chief Minister Construction Workers Death and Disability Assistance Scheme @a|30|1|1|13
+19|Didi E-Rickshaw Assistance Scheme @a|45|1|1|13
+19|@pAmendment of Contractor Licence @c|15|1|1|^shramevjayate.cg.gov.in/Public/Contractor_Amendment_New.aspx
+19|Chief Minister Construction Workers Housing Assistance Scheme @a|45|1|1|13
+19|Chief Minister Senior Worker Assistance Scheme @a|45|1|1|13
+19|@uPrincipal Employer @d|15|1|1|^shramevjayate.cg.gov.in/Public/EstablishmentRegistration_New_Inter.aspx
+19|Chief Minister Noni Empowerment Assistance Scheme @a|45|1|1|13
+19|Chief Minister Naunihal Scholarship Scheme @a|45|1|1|13
+19|Amendment of Principal Employer Registration @d|15|1|1|^shramevjayate.cg.gov.in/Public/Amendment_PE_New.aspx?App_Type=1979&App_Type1=InterStateMigrant1979
+19|Chief Minister Noni Babu Meritorious Education Assistance Scheme @a|45|1|1|13
+19|@pContractor Licence @d|15|1|1|^shramevjayate.cg.gov.in/Public/Inter_ContractirRegistration_New.aspx
+19|Free School Uniform and Books/Notebooks Assistance Scheme for the Children of Construction Workers @a|45|1|1|13
+19|@pAmendment of Contractor Licence @d|15|1|1|^shramevjayate.cg.gov.in/Public/Contractor_amendment_ISM.aspx
+19|@w @a|30|1|1|72
+19|Special Education Assistance Scheme @a|30|1|1|13
+19|@uBeneficiaries @b|30|1|1|^shramevjayate.cg.gov.in/Public/Welcomeuoc.aspx
+19|@pRegistration/Amendment under the Motor Transport Workers Act, 1961|15|1|1|^shramevjayate.cg.gov.in/Public/MOter_Transport_Act_Reg_New.aspx
+19|Sanitation Workers Maternity Assistance Scheme @b|30|1|1|45
+19|Unorganized Workers Death and Disability Assistance Scheme @b|30|1|1|45
+19|@pRegistration/Amendment of Establishments under the Building and Other Construction Workers (Regulation of Employment and Conditions of Service) Act, 1996|15|1|1|^shramevjayate.cg.gov.in/Public/Est.aspx
+19|Scholarship Scheme for the Children of Unorganized Workers @b|45|1|1|45
+19|@w @b|30|1|1|72
+19|@w under the Chhattisgarh Labour Welfare Board|30|1|1|28
+19|@pRegistration/Amendment of Establishments under the Chhattisgarh Shops and Establishments Act, 2017|1|1|1|^shramevjayate.cg.gov.in/Public/SHOPS.aspx
+19|Registration/Amendment of Registration under the Beedi and Cigar Workers (Conditions of Employment) Act, 1966 (Occupational Safety, Health and Working Conditions Code, 2020)|15|1|1|^shramevjayate.cg.gov.in/public/bidiformapplication.aspx
+19|Approval of Building Plans and Grant of Permission for Construction/Extension or Use of Any Premises as a Factory (in respect of employment of 20 or more workers) under the Factories Act, 1948)|60|1|1|46
+19|Approval of Building Plans and Grant of Permission for Construction/Extension or Use of Any Premises as a Factory (in respect of employment of less than 20 workers) under the Factories Act, 1948|60|1|1|46
+19|Renewal of Factory Licence under the Factories Act, 1948|1|1|1|46
+19|Inspection of the Accident Site on Receipt of Information of a Fatal Accident|7|1|1|29
+19|Inspection of the Fatal Accident Site and Submission of Investigation Report|7|1|1|29
+19|Inspection of the Accident Site on Receipt of Information of a Serious Accident|15|1|1|29
+19|Inspection of the Serious Accident Site and Submission of Investigation Report|15|1|1|29
+19|Investigation of a Complaint and Submission of Investigation Report|30|1|1|29
+19|@uBeneficiaries @a|30|1|1|^shramevjayate.cg.gov.in/Public/PublicUserRegistration.aspx
+19|Mini Mata Mahtari Jatan Scheme @a|30|1|1|13
+9|@f within Headquarter Area (Chief Engineer (Electrical Safety) & Chief Electrical Inspectorate)|1|1|1|18
+9|@f within Headquarter Area (Executive Engineer (Electrical Safety) & Divisional Electrical Inspectorate)|1|1|1|18
+9|@f within Headquarter Area (Superintending Engineer & Deputy Chief Electrical Inspectorate – for Bilaspur Circle Office only)|1|1|1|18
+9|@f within Headquarter Area (@y)|1|1|1|18
+9|@f outside Headquarter Area (Chief Engineer (Electrical Safety) & Chief Electrical Inspectorate)|3|1|1|18
+9|@f outside Headquarter Area (@y)|3|1|1|18
+9|@f outside Headquarter Area (Superintending Engineer & Deputy Chief Electrical Inspectorate – for Bilaspur Circle Office only)|3|1|1|18
+9|@f outside Headquarter Area (Executive Engineer (Electrical Safety) & Divisional Electrical Inspectorate)|3|1|1|18
+35|Sweeping of Public Places|1|1|1|5
+35|@tLighting Arrangement|1|1|1|5
+35|@tWater Supply|1|1|1|5
+35|Clearing Public Toilet Blockage|1|1|1|5
+35|Regular Cleaning of Community/Public Toilets|1|1|1|5
+35|Disposal of Dead Animals|1|1|1|5
+35|Cleaning of Overflowing Municipal Dustbins|1|1|1|5
+35|Regular Garbage Vehicle Service|1|1|1|5
+35|Public Grievance|30|1|1|5
+35|Disposal of Waste|1|1|1|5
+35|Street Light Maintenance and Repair|15|1|1|5
+35|Septic Tank Cleaning|7|1|1|5
+35|Removing Blockage/Jam in Sewer Line|7|1|1|5
+35|Covering of Manholes of Sewer & Stormwater Drains|15|1|1|5
+35|Maintenance of Parks|30|1|1|5
+35|Repair of Hand Pumps & Tube Wells in Urban Areas|1|1|1|5
+35|Management of Stray Dogs (under ABC Rules)|3|1|1|5
+35|Removal of Stray Animals|1|1|1|5
+6|@uHomestay Establishment|45|1|1|55
+33|Grant of Driving School Licence|20|1|1|11
+10|@vPension Payment Order (PPO) after Receipt of Pension Case in the Office of the Joint Director|30|1|1|73
+10|Revision of Pension Cases|15|1|1|73
+33|@vDuplicate Learner's Licence|10|1|1|11
+20|Initial Stamping and Verification of Weights and Measures Instruments|15|1|1|12
+20|Grant of New Manufacturer Licence after Sample Testing and Approval|15|1|1|12
+33|@uNon-Transport and Transport Vehicles|10|1|1|74
+20|Renewal of Licences|30|1|1|12
+33|Temporary @uMotor Vehicles|15|1|1|74
+12|Online Payment of Collection Remuneration for Tendu Leaves and Other Minor Forest Produce|15|1|1|^www.cgmfpfed.org/online_payment.htm
+13|@vTransit Permit for Transportation of Forest Produce from Depot (Forest Development Corporation)|1|1|1|^ntps.nic.in/
+31|Transcript (CSVTU)|30|1|1|^csvtu.digivarsity.online/CSVTU/index.aspx#!
+16|@rScholarship|30|1|1|21
+16|Disbursement of Scholarship|15|1|1|^pfms.nic.in/SitePages/KnowYourPayment_Dw_NewNew.aspx
+31|Declaration of Examination Results|90|1|1|75
+28|Reimbursement of Claims in Cases of Student Accidents after Sanction of Claim|10|1|1|32
+28|Disbursement of Benefits under the National Scheme of Incentive to Girls and National Means-cum-Merit Scholarship Scheme|0|1|1|21
+31|Registration on the Basis of Chhattisgarh Residence Certificate, Recording of Additional Qualification and @vDuplicate Registration Card/Identity Card|1|1|1|15
+31|Admission in Industrial Training Institute|30|1|1|75
+31|@vTransfer Certificate to Persons with Disabilities|7|1|1|76
+31|Payment of All Admissible Refunds to Persons with Disabilities at the Institution Level|7|1|1|76
+36|Permission to draw water from river/public tanks or NOC for Ground Water Extraction|90|1|1|77
+35|Publication of Inspection Report on the Website at Pre-Permission, Plinth Level and Completion-cum-Occupancy Stages under the Building Permission Process (Urban Area)|1|1|1|78
+35|@vPlinth Level Certificate after Submission of Application under the Building Permission Process (Urban Area)|7|1|1|78
+28|NOC for Schools (G2B)|0|0|1|32
+31|Job Skill Development (G2C)|0|0|1|^erojgar.cg.gov.in/Employer/RegisterAsJobFair.aspx
+15|Pregnant women assistance (including Benefit transfers) (G2C)|0|1|1|^cghealth.nic.in/
+32|@uHotels Guest houses/ tourist Accommodation units/ etc. (G2B)|0|1|1|54
+36|Obtaining permission to use water from rivers/public water bodies|300|1|1|77
+21|Permission for Disposal of Minor Minerals Obtained from Excavation during Non-Mining Activities|15|1|1|23
+4|Forwarding of Industrial License application to District Trade and Industries Centre for inspection and recommendation for issuance of Industrial License|30|1|1|^www.nsws.gov.in/
+4|Proposal for repair of Boilers|2|1|1|0
+4|Steam Test of Boilers|30|1|1|0
+12|@pAntyodaya, Priority, Destitute, Persons with Disabilities and General APL Ration Cards|30|1|1|79
+12|Addition / Deletion / Transfer of Members in Antyodaya, Priority, Destitute, Persons with Disabilities and General APL Ration Cards|30|1|1|79
+19|@uSettlement, Agreement, Award under the Chhattisgarh Industrial Relations Act, 1960|30|1|1|^shramevjayate.cg.gov.in/Public/MemorandumOfSettlement.aspx
+21|Approval of Quarry Plan for minerals specified in part-A & B of Schedule-I of Chhattisgarh Minor Mineral Rules, 2015|30|1|1|47
+21|@vNo-Dues Certificate|10|1|1|23
+21|Approval of Quarry Plan for minerals specified in part-C of Schedule-I and II of Chhattisgarh Minor Mineral Rules, 2015 and Ordinary Sand|30|1|1|47
+21|Transfer of Approval of Mining Lease|60|1|1|47
+21|@vTemporary Permit for Minor Minerals|30|1|1|23
+21|Submission of royalty assessment report|60|1|1|23
+21|Grant of Mining Lease for Minor Minerals|45|1|1|23
+21|@vComposite Licence for Minor Minerals|45|1|1|23
+13|Renewal / Cancellation of Registered Saw Mills (in case of receipt of complete application in the month of November)|10|1|1|80
+13|Registration / Grant of Licence / Renewal / Cancellation of Manufacturers, Traders, Carpenters, Retailers and Consumers of Specified / Nationalized Timber / Forest Produce (after receipt of complete application)|15|1|1|80
+18|Handing over Possession of Beneficiary Buildings after Payment of the Full Amount Payable by the Beneficiary as per the Final Allotment Order|45|1|1|22
+9|Approval of subsidy for construction of family-type biogas plants|30|1|1|^biogas.creda.co.in/public/biogas
+9|Issuing Demand Note for change of consumer category.|30|1|1|2
+9|Inspection of solar plant installed under PM Surya Ghar Muft Bijli Yojana|7|1|1|2
+9|Inspection of Bi-directional meter under PM Surya Ghar Muft Bijli Yojana|7|1|1|2
+9|Change of Tariff category for Net Metering facility under PM Surya Ghar Muft Bijli Yojana|3|1|1|2
+9|Disbursal of State Subsidy under PM Surya Ghar Muft Bijli Yojana (After release of Central Subsidy)|30|1|1|2
+3|State Level – Disposal of Applications for Amendment of the Bye-Laws of @x Extends Over More Than One Revenue Division in the State of Chhattisgarh|30|1|1|24
+3|Division Level – Disposal of Applications for Amendment of the Bye-Laws of @x Extends Over More Than One District but is Confined to One Revenue Division|30|1|1|24
+3|District Level – Disposal of Applications for Amendment of the Bye-Laws of @x is Confined to One District|30|1|1|24
+3|State Level – Disposal of Applications for Convening a Special General Meeting by @x Extends Over More Than One Revenue Division in the State of Chhattisgarh|45|1|1|24
+3|Division Level – Disposal of Applications for Convening a Special General Meeting by @x Extends Over More Than One District but is Confined to One Revenue Division|45|1|1|24
+3|District Level – Disposal of Applications for Convening a Special General Meeting by @x is Confined to One District|45|1|1|24
+12|New @uRice Mills for Custom Milling (for the Current Kharif Season)|30|1|1|81
+12|Amendment in Rice Mill Registration (for the Current Kharif Season)|30|1|1|81
+28|For obtaining Duplicate Migration Certificate|60|1|1|82
+28|For obtaining Duplicate Mark sheet|60|1|1|82
+28|For Re-totaling/ Revaluation of Answer Book|60|1|1|83
+28|For obtaining Photocopy of Answer Book|60|1|1|83
+23|@uStillbirth|15|1|1|56
+20|Amendment in Manufacturer Registration under Legal Metrology|15|1|1|12
+20|Amendment in Dealer Registration under Legal Metrology|15|1|1|12
+20|Amendment in Repairer Registration under Legal Metrology|15|1|1|12
+9|Refund of Security Deposit|60|1|1|2
+9|Reconnection of power supply after disconnection due to non-payment of bill -Urban Area (after payment).|1|1|1|2
+9|Reconnection of power supply after disconnection due to non-payment of bill -Rural Area (after payment).|2|1|1|2
+9|Request for permanent disconnection of existing connection|30|1|1|2
+9|Issuing No Dues Certificate (NOC)|30|1|1|2
+9|Load Release after completion of work|1|1|1|2
+12|Allotment of Fair Price Shops at the District Headquarters|30|1|1|84
+12|Allotment of Fair Price Shops Outside the District Headquarters|30|1|1|84
+21|Grant of recognition of Recognized Qualified Person (RQP)|30|1|1|^userreg.khanij.cgstate.gov.in/Contractor/Contractor/RQPRegistration
+21|@vRoyalty Clearance Certificate|30|1|1|^userreg.khanij.cgstate.gov.in/Contractor/Contractor/ContractorBuilderReg
+15|@uGraduate Medical Practitioners in Homoeopathy|90|1|1|*schcg.in/RegisterHomoeopathy-1.html
+4|Provisional permission for Change of Ownership and Final Permission after fulfillment of all formalities|45|1|1|0
+13|Van Adhikar Patra Mutation due to death (Faut Namantaran)|45|1|0|
+`.trim();
+
+let SERVICES = RAW_SERVICES.split("\n").map((line, i) => {
+  const [d, name, sla, lsg, type, urlRaw] = line.split("|");
+  let url = "";
+  if (Number(type) === 0) url = SEWA_SETU_URL;
+  else if (urlRaw) {
+    if (urlRaw.startsWith("^")) url = "https://" + urlRaw.slice(1);
+    else if (urlRaw.startsWith("*")) url = "http://" + urlRaw.slice(1);
+    else url = URLS[Number(urlRaw)] || "";
+  }
+  return {
+    cr: i + 1, d: Number(d),
+    dept: DEPTS[Number(d)][0], deptHi: DEPTS[Number(d)][1],
+    name: expand(name), nameHi: "",
+    sla: Number(sla), lsg: Number(lsg), type: Number(type), url
+  };
+});
+
+let PINS = new Set(JSON.parse(localStorage.getItem("sewasetu_pins") || "[]"));
+let REMARKS = JSON.parse(localStorage.getItem("sewasetu_remarks") || "{}");
+let DEPT_STATS = [];
+let DIRTY_SET = new Set();
+
+let state = {
+  activeTab: "dept-explorer",
+  activeKpi: "ALL",
+  selectedDept: "ALL",
+  selectedPortal: "",
+  deptSort: "count",
+  deptSearch: "",
+  portalSearch: "",
+  dFilter: "ALL",
+  dSla: "ALL",
+  dRemark: "ALL",
+  dSvcSearch: "",
+  dPage: 1,
+  dPerPage: 100,
+  allPage: 1,
+  allPerPage: 50,
+  allOnlyPinned: false,
+  lang: localStorage.getItem("sewasetu_lang") || "both",
+  theme: localStorage.getItem("sewasetu_theme") || "light",
+  autoSave: localStorage.getItem("sewasetu_autosave") !== "false",
+  lastSaved: localStorage.getItem("sewasetu_lastsaved") || ""
+};
+
+// SAVE ENGINE (AUTO SAVE & MANUAL SAVE)
+function persistToStorage(){
+  localStorage.setItem("sewasetu_remarks", JSON.stringify(REMARKS));
+  localStorage.setItem("sewasetu_pins", JSON.stringify([...PINS]));
+  state.lastSaved = new Date().toLocaleTimeString("en-IN", { hour:"2-digit", minute:"2-digit", second:"2-digit" });
+  localStorage.setItem("sewasetu_lastsaved", state.lastSaved);
+  DIRTY_SET.clear();
+  updateSaveUI();
+}
+
+function updateSaveUI(){
+  const autoBtn = document.getElementById("btn-autosave-toggle");
+  const manBtn = document.getElementById("btn-manual-save");
+  const lbl = document.getElementById("save-status-lbl");
+
+  autoBtn.textContent = state.autoSave ? "🔄 ऑटो सेव: ON" : "⏸️ ऑटो सेव: OFF";
+  autoBtn.classList.toggle("save-on", state.autoSave);
+  autoBtn.classList.toggle("save-off", !state.autoSave);
+
+  if(DIRTY_SET.size > 0){
+    manBtn.textContent = `💾 सेव करें (${DIRTY_SET.size})`;
+    manBtn.classList.add("dirty");
+    lbl.textContent = `⚠️ ${DIRTY_SET.size} बदलाव अनसेव हैं — 'सेव करें' दबाएं`;
+  } else {
+    manBtn.textContent = state.autoSave ? "💾 मैन्युअल सेव" : "✅ सेव है";
+    manBtn.classList.remove("dirty");
+    lbl.textContent = state.lastSaved
+      ? `✅ अंतिम सेव: ${state.lastSaved} (${state.autoSave?"ऑटो सेव चालू":"मैन्युअल मोड"})`
+      : `सेव स्थिति: तैयार (${state.autoSave?"ऑटो सेव चालू":"मैन्युअल मोड"})`;
+  }
+}
+
+function markModified(cr, debounce=false){
+  DIRTY_SET.add(cr);
+  if(state.autoSave){
+    if(debounce){
+      updateSaveUI();
+      clearTimeout(window._autoSaveT);
+      window._autoSaveT = setTimeout(() => {
+        persistToStorage();
+        showToast("ऑटो सेव हो गया!");
+      }, 600);
+    } else {
+      persistToStorage();
+    }
+  } else {
+    updateSaveUI();
+  }
+}
+
+function manualSave(){
+  clearTimeout(window._autoSaveT);
+  persistToStorage();
+  showToast(`✅ सारा डेटा मैन्युअल रूप से सेव हो गया! (${state.lastSaved})`);
+}
+
+function toggleAutoSave(){
+  state.autoSave = !state.autoSave;
+  localStorage.setItem("sewasetu_autosave", String(state.autoSave));
+  if(state.autoSave && DIRTY_SET.size > 0){
+    persistToStorage();
+    showToast("ऑटो सेव चालू किया गया और लंबित बदलाव सेव हो गए!");
+  } else {
+    updateSaveUI();
+    showToast(state.autoSave ? "ऑटो सेव चालू (Auto Save ON)" : "मैन्युअल सेव मोड चालू (Auto Save OFF)");
+  }
+}
+
+window.addEventListener("beforeunload", e => {
+  if(!state.autoSave && DIRTY_SET.size > 0){
+    e.preventDefault();
+    e.returnValue = "";
+  }
+});
+
+function getRemark(cr){ return REMARKS[cr] || { s:"", n:"" }; }
+function setRemarkStatus(cr, status){
+  const cur = getRemark(cr);
+  cur.s = status;
+  if(!cur.s && !cur.n) delete REMARKS[cr];
+  else REMARKS[cr] = cur;
+  markModified(cr, false);
+  recomputeStats();
+  renderDeptDetail();
+  renderAnalyticsAndCompare();
+  if(state.autoSave) showToast(status ? `ऑटो सेव: ${status}` : "स्थिति हटाई गई");
+  else showToast("बदलाव दर्ज — सेव करने के लिए '💾 सेव करें' दबाएं");
+}
+function onRemarkNoteInput(cr, val){
+  const cur = getRemark(cr);
+  cur.n = val.trim();
+  if(!cur.s && !cur.n) delete REMARKS[cr];
+  else REMARKS[cr] = cur;
+  markModified(cr, true);
+}
+function remarkMatch(cr, filter){
+  const s = getRemark(cr).s;
+  if(filter==="ALL") return true;
+  if(filter==="YES") return s==="आवेदन आ रहे हैं";
+  if(filter==="NO") return s==="आवेदन नहीं आ रहे हैं";
+  if(filter==="EMPTY") return !s;
+  return true;
+}
+
+function remarkCellHtml(cr){
+  const r = getRemark(cr);
+  const cls = r.s==="आवेदन आ रहे हैं" ? "st-yes" : r.s==="आवेदन नहीं आ रहे हैं" ? "st-no" : "";
+  return `<div class="remark-cell">
+    <select class="remark-sel ${cls}" onchange="setRemarkStatus(${cr}, this.value)">
+      <option value="" ${!r.s?'selected':''}>-- आवेदन स्थिति चुनें --</option>
+      <option value="आवेदन आ रहे हैं" ${r.s==='आवेदन आ रहे हैं'?'selected':''}>✅ आवेदन आ रहे हैं</option>
+      <option value="आवेदन नहीं आ रहे हैं" ${r.s==='आवेदन नहीं आ रहे हैं'?'selected':''}>❌ आवेदन नहीं आ रहे हैं</option>
+    </select>
+    <input type="text" class="remark-inp" placeholder="रिमार्क लिखें..." value="${escHtml(r.n)}" oninput="onRemarkNoteInput(${cr}, this.value)" />
+  </div>`;
+}
+
+function recomputeStats(){
+  DEPT_STATS = DEPTS.map((d, idx) => {
+    const list = SERVICES.filter(s => s.d === idx);
+    const hosted = list.filter(s => s.type === 0).length;
+    const redirect = list.length - hosted;
+    const lsgYes = list.filter(s => s.lsg === 1).length;
+    const timed = list.filter(s => s.sla > 0);
+    const avgSla = timed.length ? (timed.reduce((a,b)=>a+b.sla,0)/timed.length).toFixed(1) : "0";
+    const maxSla = timed.length ? Math.max(...timed.map(s=>s.sla)) : 0;
+    const appYes = list.filter(s => getRemark(s.cr).s === "आवेदन आ रहे हैं").length;
+    const appNo = list.filter(s => getRemark(s.cr).s === "आवेदन नहीं आ रहे हैं").length;
+    return { idx, en:d[0], hi:d[1], total:list.length, hosted, redirect, lsgYes, avgSla, maxSla, appYes, appNo };
+  });
+}
+
+function escHtml(s){ return String(s??"").replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function fmt(n){ return Number(n).toLocaleString("en-IN"); }
+function getDomain(url){
+  if(!url) return "sewasetu.cgstate.gov.in";
+  try { return new URL(url).hostname.replace(/^www\./,""); } catch { return "Portal"; }
+}
+function slaMatch(sla, filter){
+  if(filter==="ALL") return true;
+  if(filter==="0") return sla===0;
+  if(filter==="1-7") return sla>=1 && sla<=7;
+  if(filter==="8-15") return sla>=8 && sla<=15;
+  if(filter==="16-30") return sla>=16 && sla<=30;
+  if(filter==="31+") return sla>=31;
+  return true;
+}
+function showToast(msg){
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(window._tt);
+  window._tt = setTimeout(()=>el.classList.remove("show"), 2100);
+}
+function closeModal(id){ document.getElementById(id).classList.remove("open"); }
+
+function svcTitleHtml(s){
+  const en = escHtml(s.name), hi = s.nameHi ? escHtml(s.nameHi) : "";
+  if(state.lang === "hi" && hi) return `<div style="font-weight:600">${hi}</div>`;
+  if(state.lang === "en") return `<div style="font-weight:600">${en}</div>`;
+  return `<div style="font-weight:600">${en}</div>${hi ? `<div style="font-size:.73rem;color:var(--primary)">${hi}</div>` : ""}`;
+}
+
+function togglePin(cr){
+  if(PINS.has(cr)) PINS.delete(cr);
+  else PINS.add(cr);
+  markModified(cr, false);
+  document.getElementById("pill-dept-pinned").textContent = `⭐ Pinned (${PINS.size})`;
+  renderDeptTable(); renderAllTable(); renderPortalDetail();
+}
+
+function copyText(txt, msg="लिंक कॉपी हो गया!"){
+  navigator.clipboard?.writeText(txt).then(()=>showToast(msg)).catch(()=>showToast(txt));
+}
+function openQR(cr){
+  const s = SERVICES.find(x=>x.cr===cr);
+  if(!s) return;
+  const u = s.url || SEWA_SETU_URL;
+  document.getElementById("qr-title").textContent = s.name;
+  document.getElementById("qr-url-text").textContent = u;
+  document.getElementById("qr-img").src = "https://api.qrserver.com/v1/create-qr-code/?size=185x185&data=" + encodeURIComponent(u);
+  document.getElementById("qr-open-link").href = u;
+  document.getElementById("qr-modal").classList.add("open");
+}
+
+function toolsCellHtml(s){
+  const u = s.url || SEWA_SETU_URL;
+  const isHosted = s.type === 0;
+  return `<div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;">
+    <a class="portal-link ${isHosted?'sewasetu':''}" href="${escHtml(u)}" target="_blank" rel="noopener">${getDomain(u)} ↗</a>
+    <button class="icon-btn" title="लिंक कॉपी करें" onclick="copyText('${escHtml(u)}')">📋</button>
+    <button class="icon-btn" title="QR कोड" onclick="openQR(${s.cr})">QR</button>
+  </div>`;
+}
+
+function renderGlobalKPIs(){
+  const total = SERVICES.length;
+  const hosted = SERVICES.filter(s=>s.type===0).length;
+  const redirect = total - hosted;
+  const lsgYes = SERVICES.filter(s=>s.lsg===1).length;
+  const timed = SERVICES.filter(s=>s.sla>0);
+  const avgSla = timed.length ? (timed.reduce((a,b)=>a+b.sla,0)/timed.length).toFixed(1) : 0;
+
+  document.getElementById("hdr-sub").textContent = `${fmt(total)} Active Citizen Services • ${DEPTS.length} Departments • LSG Act & SLA Tracker`;
+  document.getElementById("sidebar-title").textContent = `विभाग चुनें (${DEPTS.length} Departments)`;
+  document.getElementById("nt-all").textContent = `सभी सेवाएं (All ${fmt(total)} Directory)`;
+  document.getElementById("pill-dept-pinned").textContent = `⭐ Pinned (${PINS.size})`;
+
+  document.getElementById("global-kpis").innerHTML = `
+    <div class="kpi-card ${state.activeKpi==='ALL'?'active-kpi':''}" onclick="handleKpiClick('ALL')">
+      <div class="kpi-top"><span class="kpi-label">कुल रीयल-टाइम सेवाएं</span><span class="kpi-click-hint">सूची देखें ↗</span></div>
+      <div class="kpi-value">${fmt(total)}</div>
+      <div class="kpi-sub">${DEPTS.length} सक्रिय विभाग • 100% Live</div>
+    </div>
+    <div class="kpi-card emerald ${state.activeKpi==='HOSTED'?'active-kpi':''}" onclick="handleKpiClick('HOSTED')">
+      <div class="kpi-top"><span class="kpi-label">सेवा सेतु पोर्टल (Hosted)</span><span class="kpi-click-hint">सूची देखें ↗</span></div>
+      <div class="kpi-value">${fmt(hosted)}</div>
+      <div class="kpi-sub">${(hosted/total*100).toFixed(1)}% पोर्टल पर सीधे होस्टेड</div>
+    </div>
+    <div class="kpi-card indigo ${state.activeKpi==='REDIRECT'?'active-kpi':''}" onclick="handleKpiClick('REDIRECT')">
+      <div class="kpi-top"><span class="kpi-label">Redirect सेवाएं</span><span class="kpi-click-hint">सूची देखें ↗</span></div>
+      <div class="kpi-value">${fmt(redirect)}</div>
+      <div class="kpi-sub">${(redirect/total*100).toFixed(1)}% विभागीय पोर्टल लिंक्स</div>
+    </div>
+    <div class="kpi-card amber ${state.activeKpi==='LSG_YES'?'active-kpi':''}" onclick="handleKpiClick('LSG_YES')">
+      <div class="kpi-top"><span class="kpi-label">LSG Act (लोक सेवा गारंटी)</span><span class="kpi-click-hint">सूची देखें ↗</span></div>
+      <div class="kpi-value">${fmt(lsgYes)}</div>
+      <div class="kpi-sub">${(lsgYes/total*100).toFixed(1)}% अधिसूचित • औसत SLA ${avgSla} दिन</div>
+    </div>
+  `;
+}
+
+function switchTab(tabId){
+  state.activeTab = tabId;
+  document.querySelectorAll(".nav-tab").forEach(b=>b.classList.toggle("active", b.dataset.tab===tabId));
+  document.querySelectorAll(".tab-section").forEach(s=>s.classList.toggle("active", s.id==="tab-"+tabId));
+}
+
+function handleKpiClick(kind){
+  state.activeKpi = kind;
+  renderGlobalKPIs();
+  if(state.activeTab !== "dept-explorer" && state.activeTab !== "all-services") switchTab("all-services");
+  if(state.activeTab === "dept-explorer"){
+    state.selectedDept = "ALL"; state.dFilter = kind; state.dSla = "ALL"; state.dRemark = "ALL"; state.dSvcSearch = ""; state.dPage = 1;
+    document.getElementById("dept-svc-search").value = "";
+    document.getElementById("dept-sla-filter").value = "ALL";
+    document.getElementById("dept-remark-filter").value = "ALL";
+    document.querySelectorAll("[data-dfilter]").forEach(b => b.classList.toggle("active", b.dataset.dfilter === kind));
+    renderDeptList(); renderDeptDetail();
+    document.getElementById("dept-toolbar").scrollIntoView({ behavior:"smooth", block:"start" });
+  } else {
+    document.getElementById("all-search").value = "";
+    document.getElementById("all-dept-select").value = "ALL";
+    document.getElementById("all-sla-select").value = "ALL";
+    document.getElementById("all-remark-select").value = "ALL";
+    document.getElementById("all-type-select").value = kind==="HOSTED" ? "0" : kind==="REDIRECT" ? "1" : "ALL";
+    document.getElementById("all-lsg-select").value = kind==="LSG_YES" ? "1" : "ALL";
+    state.allOnlyPinned = false;
+    document.getElementById("all-pinned-btn").classList.remove("btn-primary");
+    state.allPage = 1; renderAllTable();
+    document.getElementById("all-services-panel").scrollIntoView({ behavior:"smooth", block:"start" });
+  }
+}
+
+function renderDeptList(){
+  const q = state.deptSearch.trim().toLowerCase();
+  let items = DEPT_STATS.filter(d => !q || d.en.toLowerCase().includes(q) || d.hi.includes(q));
+  if(state.deptSort==="count") items.sort((a,b)=>b.total-a.total || a.en.localeCompare(b.en));
+  else items.sort((a,b)=>a.en.localeCompare(b.en));
+
+  const totalHosted = SERVICES.filter(s=>s.type===0).length;
+  const totalRedir = SERVICES.length - totalHosted;
+
+  let html = `
+    <div class="dept-item ${state.selectedDept==='ALL'?'active':''}" onclick="selectDept('ALL')">
+      <div class="dept-item-top">
+        <div><div class="dept-name-en">All Departments (सभी ${DEPTS.length} विभाग)</div><div class="dept-name-hi">संपूर्ण एकीकृत दृश्य</div></div>
+        <span class="dept-count-pill">${SERVICES.length}</span>
+      </div>
+      <div class="mini-bar"><div class="mini-bar-hosted" style="width:${(totalHosted/SERVICES.length*100).toFixed(1)}%"></div><div class="mini-bar-redirect" style="width:${(totalRedir/SERVICES.length*100).toFixed(1)}%"></div></div>
+      <div class="dept-meta-row"><span>सेवा सेतु: ${totalHosted}</span><span>Redirect: ${totalRedir}</span></div>
+    </div>
+  `;
+
+  html += items.map(d => {
+    const hw = (d.hosted/d.total*100).toFixed(1), rw = (d.redirect/d.total*100).toFixed(1);
+    return `
+      <div class="dept-item ${state.selectedDept===d.idx?'active':''}" onclick="selectDept(${d.idx})">
+        <div class="dept-item-top">
+          <div>
+            ${state.lang!=="hi"?`<div class="dept-name-en">${escHtml(d.en)}</div>`:""}
+            ${state.lang!=="en"?`<div class="dept-name-hi" style="${state.lang==='hi'?'font-weight:700;color:var(--text);font-size:.79rem':''}">${escHtml(d.hi)}</div>`:""}
+          </div>
+          <span class="dept-count-pill">${d.total}</span>
+        </div>
+        <div class="mini-bar"><div class="mini-bar-hosted" style="width:${hw}%"></div><div class="mini-bar-redirect" style="width:${rw}%"></div></div>
+        <div class="dept-meta-row"><span>सेतु: ${d.hosted}</span><span>Redir: ${d.redirect}</span><span>LSG: ${d.lsgYes}</span></div>
+      </div>
+    `;
+  }).join("");
+  document.getElementById("dept-list").innerHTML = html || `<div class="empty-state">कोई विभाग नहीं मिला</div>`;
+}
+
+function selectDept(idx, updateHash=true){
+  state.selectedDept = idx; state.dPage = 1;
+  if(updateHash) history.replaceState(null, "", idx==="ALL" ? "#all" : "#dept="+idx);
+  renderDeptList(); renderDeptDetail();
+}
+
+function getDeptFilteredServices(){
+  let list = state.selectedDept==="ALL" ? SERVICES : SERVICES.filter(s=>s.d===state.selectedDept);
+  const q = state.dSvcSearch.trim().toLowerCase();
+  if(q) list = list.filter(s => {
+    const r = getRemark(s.cr);
+    return s.name.toLowerCase().includes(q) || s.nameHi.includes(q) || s.dept.toLowerCase().includes(q) || s.deptHi.includes(q) || s.url.toLowerCase().includes(q) || r.n.toLowerCase().includes(q);
+  });
+  if(state.dFilter==="HOSTED") list = list.filter(s=>s.type===0);
+  if(state.dFilter==="REDIRECT") list = list.filter(s=>s.type===1);
+  if(state.dFilter==="LSG_YES") list = list.filter(s=>s.lsg===1);
+  if(state.dFilter==="LSG_NO") list = list.filter(s=>s.lsg===0);
+  if(state.dFilter==="PINNED") list = list.filter(s=>PINS.has(s.cr));
+  if(state.dSla!=="ALL") list = list.filter(s=>slaMatch(s.sla, state.dSla));
+  if(state.dRemark!=="ALL") list = list.filter(s=>remarkMatch(s.cr, state.dRemark));
+  return list;
+}
+
+function renderDeptDetail(){
+  const base = state.selectedDept==="ALL" ? SERVICES : SERVICES.filter(s=>s.d===state.selectedDept);
+  const titleEn = state.selectedDept==="ALL" ? `All ${DEPTS.length} Departments Overview` : DEPTS[state.selectedDept][0];
+  const titleHi = state.selectedDept==="ALL" ? `सभी ${DEPTS.length} विभागों का संयुक्त विवरण` : DEPTS[state.selectedDept][1];
+  const hosted = base.filter(s=>s.type===0).length;
+  const redirect = base.length - hosted;
+  const lsgYes = base.filter(s=>s.lsg===1).length;
+  const appYes = base.filter(s=>getRemark(s.cr).s==="आवेदन आ रहे हैं").length;
+  const appNo = base.filter(s=>getRemark(s.cr).s==="आवेदन नहीं आ रहे हैं").length;
+  const timed = base.filter(s=>s.sla>0);
+  const avgSla = timed.length ? (timed.reduce((a,b)=>a+b.sla,0)/timed.length).toFixed(1) : "0";
+  const maxSla = timed.length ? Math.max(...timed.map(s=>s.sla)) : 0;
+
+  const buckets = [
+    { label:"0 दिन (Instant)", count: base.filter(s=>s.sla===0).length, color:"#059669" },
+    { label:"1 – 7 दिन", count: base.filter(s=>s.sla>=1 && s.sla<=7).length, color:"#0ea5e9" },
+    { label:"8 – 15 दिन", count: base.filter(s=>s.sla>=8 && s.sla<=15).length, color:"#6366f1" },
+    { label:"16 – 30 दिन", count: base.filter(s=>s.sla>=16 && s.sla<=30).length, color:"#d97706" },
+    { label:"31+ दिन", count: base.filter(s=>s.sla>=31).length, color:"#dc2626" }
+  ];
+
+  const portalCounts = {};
+  base.forEach(s => { const dom = getDomain(s.url); portalCounts[dom] = (portalCounts[dom]||0) + 1; });
+  const topPortals = Object.entries(portalCounts).sort((a,b)=>b[1]-a[1]).slice(0,5);
+
+  document.getElementById("dept-spotlight").innerHTML = `
+    <div class="spotlight-title-row">
+      <div><h2>${escHtml(titleEn)}</h2><div class="hi-sub">${escHtml(titleHi)}</div></div>
+      <div class="btn-row">
+        <button class="btn" onclick="copyText(location.href,'विभाग लिंक कॉपी हो गया!')">🔗 शेयर लिंक</button>
+        <button class="btn" onclick="printDeptReport()">🖨️ प्रिंट / PDF</button>
+        <button class="btn btn-primary" onclick="exportDeptCSV()">⬇ Export CSV (${base.length})</button>
+      </div>
+    </div>
+    <div class="dept-stats-grid">
+      <div class="stat-box"><div class="lbl">कुल सेवाएं</div><div class="val">${base.length}</div><div class="note">Active Real-Time</div></div>
+      <div class="stat-box"><div class="lbl">सेवा सेतु पोर्टल</div><div class="val" style="color:var(--emerald)">${hosted}</div><div class="note">${(hosted/base.length*100).toFixed(1)}% पोर्टल पर</div></div>
+      <div class="stat-box"><div class="lbl">Redirect Links</div><div class="val" style="color:var(--indigo)">${redirect}</div><div class="note">${(redirect/base.length*100).toFixed(1)}% बाहरी पोर्टल</div></div>
+      <div class="stat-box"><div class="lbl">LSG Act (YES)</div><div class="val" style="color:var(--emerald)">${lsgYes}</div><div class="note">${(lsgYes/base.length*100).toFixed(1)}% गारंटी अधिनियम</div></div>
+      <div class="stat-box"><div class="lbl">आवेदन ट्रैकिंग</div><div class="val" style="font-size:1.05rem"><span style="color:var(--emerald)">✅${appYes}</span> / <span style="color:var(--rose)">❌${appNo}</span></div><div class="note">लंबित चेक: ${base.length - appYes - appNo}</div></div>
+      <div class="stat-box"><div class="lbl">औसत / अधिकतम SLA</div><div class="val" style="color:var(--amber)">${avgSla}d</div><div class="note">Max: ${maxSla} दिन</div></div>
+    </div>
+    <div class="charts-row">
+      <div class="chart-card">
+        <h4>SLA समय-सीमा वितरण (SLA Breakdown)</h4>
+        <div class="bar-list">
+          ${buckets.map(b => `<div><div class="bar-row-lbl"><span>${b.label}</span><span>${b.count} (${(b.count/base.length*100).toFixed(0)}%)</span></div><div class="bar-track"><div class="bar-fill" style="width:${(b.count/base.length*100).toFixed(1)}%;background:${b.color}"></div></div></div>`).join("")}
+        </div>
+      </div>
+      <div class="chart-card">
+        <h4>प्रमुख कनेक्टेड पोर्टल (Top Portals)</h4>
+        <div class="bar-list">
+          ${topPortals.map(([dom, cnt]) => `<div><div class="bar-row-lbl"><span>${escHtml(dom)}</span><span>${cnt} सेवाएं</span></div><div class="bar-track"><div class="bar-fill" style="width:${(cnt/base.length*100).toFixed(1)}%;background:${dom.includes('sewasetu')?'var(--emerald)':'var(--indigo)'}"></div></div></div>`).join("")}
+        </div>
+      </div>
+    </div>
+  `;
+  renderDeptTable();
+}
+
+function renderDeptTable(){
+  const list = getDeptFilteredServices();
+  const tbody = document.getElementById("dept-table-body");
+  if(!list.length){
+    tbody.innerHTML = `<tr><td colspan="8" class="empty-state">फ़िल्टर के अनुसार कोई सेवा नहीं मिली।</td></tr>`;
+    document.getElementById("dept-table-footer").innerHTML = `<span>0 सेवाएं</span>`;
+    return;
+  }
+  const perPage = state.dPerPage;
+  const totalPages = perPage === "ALL" ? 1 : Math.max(1, Math.ceil(list.length / perPage));
+  if(state.dPage > totalPages) state.dPage = totalPages;
+  const start = perPage === "ALL" ? 0 : (state.dPage - 1) * perPage;
+  const show = perPage === "ALL" ? list : list.slice(start, start + perPage);
+
+  tbody.innerHTML = show.map(s => `
+    <tr>
+      <td><button class="star-btn ${PINS.has(s.cr)?'pinned':''}" onclick="togglePin(${s.cr})" title="Pin/Favorite">${PINS.has(s.cr)?'★':'☆'}</button></td>
+      <td><b>${s.cr}</b></td>
+      <td>${svcTitleHtml(s)}${state.selectedDept==="ALL"?`<div style="font-size:.71rem;color:var(--light)">${escHtml(s.dept)} • ${escHtml(s.deptHi)}</div>`:""}</td>
+      <td>${s.type===0 ? `<span class="badge badge-hosted">सेवा सेतु पोर्टल</span>` : `<span class="badge badge-redirect">Redirect</span>`}</td>
+      <td>${s.sla===0 ? `<span class="badge badge-instant">0 (Instant)</span>` : `<span class="badge badge-sla">${s.sla} दिन</span>`}</td>
+      <td>${s.lsg===1 ? `<span class="badge badge-yes">YES</span>` : `<span class="badge badge-no">NO</span>`}</td>
+      <td>${remarkCellHtml(s.cr)}</td>
+      <td>${toolsCellHtml(s)}</td>
+    </tr>
+  `).join("");
+
+  document.getElementById("dept-table-footer").innerHTML = `
+    <span>दिखाई जा रही हैं: <b>${start + 1}–${start + show.length}</b> / कुल <b>${list.length}</b> सेवाएं (पेज ${state.dPage}/${totalPages})</span>
+    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+      <button class="btn" ${state.dPage<=1?"disabled":""} onclick="goDeptPage(${state.dPage-1})">◀ पिछला</button>
+      <button class="btn" ${state.dPage>=totalPages?"disabled":""} onclick="goDeptPage(${state.dPage+1})">अगला ▶</button>
+      <button class="btn ${state.dPerPage==='ALL'?'btn-primary':''}" onclick="toggleDeptShowAll()">${state.dPerPage==='ALL'?'पेजवार देखें (100/पेज)':'सभी एक साथ देखें ('+list.length+')'}</button>
+    </div>
+  `;
+}
+
+function goDeptPage(p){ state.dPage = p; renderDeptTable(); }
+function toggleDeptShowAll(){ state.dPerPage = state.dPerPage === "ALL" ? 100 : "ALL"; state.dPage = 1; renderDeptTable(); }
+function printDeptReport(){
+  const prev = state.dPerPage;
+  state.dPerPage = "ALL";
+  renderDeptTable();
+  setTimeout(()=>{ window.print(); state.dPerPage = prev; renderDeptTable(); }, 100);
+}
+
+// TAB 2: ALL SERVICES
+function initAllTabFilters(){
+  document.getElementById("all-dept-select").innerHTML = `<option value="ALL">सभी ${DEPTS.length} विभाग</option>` +
+    DEPTS.map((d,i)=>`<option value="${i}">${escHtml(d[0])} (${DEPT_STATS[i].total})</option>`).join("");
+}
+
+function getAllFiltered(){
+  const q = document.getElementById("all-search").value.trim().toLowerCase();
+  const dept = document.getElementById("all-dept-select").value;
+  const type = document.getElementById("all-type-select").value;
+  const lsg = document.getElementById("all-lsg-select").value;
+  const sla = document.getElementById("all-sla-select").value;
+  const rem = document.getElementById("all-remark-select").value;
+  return SERVICES.filter(s => {
+    if(state.allOnlyPinned && !PINS.has(s.cr)) return false;
+    if(dept!=="ALL" && s.d!==Number(dept)) return false;
+    if(type!=="ALL" && s.type!==Number(type)) return false;
+    if(lsg!=="ALL" && s.lsg!==Number(lsg)) return false;
+    if(!slaMatch(s.sla, sla)) return false;
+    if(!remarkMatch(s.cr, rem)) return false;
+    if(q){
+      const r = getRemark(s.cr);
+      if(!s.name.toLowerCase().includes(q) && !s.nameHi.includes(q) && !s.dept.toLowerCase().includes(q) && !s.deptHi.includes(q) && !s.url.toLowerCase().includes(q) && !r.n.toLowerCase().includes(q) && !r.s.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function renderAllTable(){
+  const list = getAllFiltered();
+  const totalPages = Math.max(1, Math.ceil(list.length / state.allPerPage));
+  if(state.allPage > totalPages) state.allPage = totalPages;
+  const start = (state.allPage - 1) * state.allPerPage;
+  const slice = list.slice(start, start + state.allPerPage);
+
+  document.getElementById("all-table-body").innerHTML = slice.length ? slice.map(s => `
+    <tr>
+      <td><button class="star-btn ${PINS.has(s.cr)?'pinned':''}" onclick="togglePin(${s.cr})">${PINS.has(s.cr)?'★':'☆'}</button></td>
+      <td><b>${s.cr}</b></td>
+      <td><div style="font-weight:600;font-size:.78rem">${escHtml(s.dept)}</div><div style="font-size:.7rem;color:var(--light)">${escHtml(s.deptHi)}</div></td>
+      <td>${svcTitleHtml(s)}</td>
+      <td>${s.type===0 ? `<span class="badge badge-hosted">सेवा सेतु पोर्टल</span>` : `<span class="badge badge-redirect">Redirect</span>`}</td>
+      <td>${s.sla===0 ? `<span class="badge badge-instant">0</span>` : `<span class="badge badge-sla">${s.sla}d</span>`}</td>
+      <td>${s.lsg===1 ? `<span class="badge badge-yes">YES</span>` : `<span class="badge badge-no">NO</span>`}</td>
+      <td>${remarkCellHtml(s.cr)}</td>
+      <td>${toolsCellHtml(s)}</td>
+    </tr>
+  `).join("") : `<tr><td colspan="9" class="empty-state">कोई मिलान वाली सेवा नहीं मिली।</td></tr>`;
+
+  document.getElementById("all-pagination").innerHTML = `
+    <span>कुल <b>${list.length}</b> सेवाएं मिलीं (पेज ${state.allPage} / ${totalPages})</span>
+    <div style="display:flex;gap:6px;">
+      <button class="btn" ${state.allPage<=1?"disabled":""} onclick="goAllPage(${state.allPage-1})">◀ पिछला</button>
+      <button class="btn" ${state.allPage>=totalPages?"disabled":""} onclick="goAllPage(${state.allPage+1})">अगला ▶</button>
+    </div>
+  `;
+}
+function goAllPage(p){ state.allPage = p; renderAllTable(); }
+
+// TAB 3: PORTAL EXPLORER
+function getPortalGroups(){
+  const map = {};
+  SERVICES.forEach(s => {
+    const dom = getDomain(s.url);
+    if(!map[dom]) map[dom] = { dom, url: s.url || SEWA_SETU_URL, list: [] };
+    map[dom].list.push(s);
+  });
+  return Object.values(map).sort((a,b)=>b.list.length - a.list.length);
+}
+
+function renderPortalList(){
+  const q = state.portalSearch.trim().toLowerCase();
+  const groups = getPortalGroups().filter(g => !q || g.dom.toLowerCase().includes(q));
+  if(!state.selectedPortal && groups.length) state.selectedPortal = groups[0].dom;
+
+  document.getElementById("portal-list").innerHTML = groups.map(g => `
+    <div class="dept-item ${state.selectedPortal===g.dom?'active':''}" onclick="selectPortal('${escHtml(g.dom)}')">
+      <div class="dept-item-top">
+        <div class="dept-name-en">${escHtml(g.dom)}</div>
+        <span class="dept-count-pill">${g.list.length}</span>
+      </div>
+      <div class="dept-meta-row"><span>${g.dom.includes('sewasetu')?'मुख्य सेवा सेतु पोर्टल':'विभागीय Redirect पोर्टल'}</span></div>
+    </div>
+  `).join("") || `<div class="empty-state">कोई पोर्टल नहीं मिला</div>`;
+  renderPortalDetail();
+}
+function selectPortal(dom){ state.selectedPortal = dom; renderPortalList(); }
+
+function renderPortalDetail(){
+  const groups = getPortalGroups();
+  const g = groups.find(x=>x.dom===state.selectedPortal) || groups[0];
+  if(!g) return;
+  document.getElementById("portal-detail-title").textContent = `${g.dom} (${g.list.length} सेवाएं)`;
+  const deptsCount = new Set(g.list.map(s=>s.d)).size;
+  document.getElementById("portal-detail-sub").textContent = `${deptsCount} विभाग जुड़े हैं • ${g.url}`;
+  document.getElementById("portal-open-btn").href = g.url;
+  document.getElementById("portal-table-body").innerHTML = g.list.map(s => `
+    <tr>
+      <td><button class="star-btn ${PINS.has(s.cr)?'pinned':''}" onclick="togglePin(${s.cr})">${PINS.has(s.cr)?'★':'☆'}</button></td>
+      <td><b>${s.cr}</b></td>
+      <td><div style="font-weight:600;font-size:.77rem">${escHtml(s.dept)}</div><div style="font-size:.7rem;color:var(--light)">${escHtml(s.deptHi)}</div></td>
+      <td>${svcTitleHtml(s)}</td>
+      <td>${s.sla===0?`<span class="badge badge-instant">0</span>`:`<span class="badge badge-sla">${s.sla}d</span>`}</td>
+      <td>${s.lsg===1?`<span class="badge badge-yes">YES</span>`:`<span class="badge badge-no">NO</span>`}</td>
+      <td>${remarkCellHtml(s.cr)}</td>
+      <td>${toolsCellHtml(s)}</td>
+    </tr>
+  `).join("");
+}
+
+// TAB 4: ANALYTICS & COMPARE
+function renderAnalyticsAndCompare(){
+  const appYes = SERVICES.filter(s => getRemark(s.cr).s === "आवेदन आ रहे हैं").length;
+  const appNo = SERVICES.filter(s => getRemark(s.cr).s === "आवेदन नहीं आ रहे हैं").length;
+  const appEmpty = SERVICES.length - appYes - appNo;
+  const withNotes = SERVICES.filter(s => getRemark(s.cr).n).length;
+
+  document.getElementById("remark-summary-grid").innerHTML = `
+    <div class="gap-card" onclick="jumpToAllFilter('ALL','ALL','ALL','YES')">
+      <div class="kpi-label">✅ आवेदन आ रहे हैं</div>
+      <div class="kpi-value" style="color:var(--emerald)">${appYes}</div>
+      <div class="kpi-sub">सक्रिय आवेदन वाली सेवाएं • क्लिक करें ↗</div>
+    </div>
+    <div class="gap-card" onclick="jumpToAllFilter('ALL','ALL','ALL','NO')">
+      <div class="kpi-label">❌ आवेदन नहीं आ रहे हैं</div>
+      <div class="kpi-value" style="color:var(--rose)">${appNo}</div>
+      <div class="kpi-sub">शून्य आवेदन वाली सेवाएं • क्लिक करें ↗</div>
+    </div>
+    <div class="gap-card" onclick="jumpToAllFilter('ALL','ALL','ALL','EMPTY')">
+      <div class="kpi-label">⏳ बिना रिमार्क (Pending)</div>
+      <div class="kpi-value" style="color:var(--amber)">${appEmpty}</div>
+      <div class="kpi-sub">जिनकी स्थिति अभी दर्ज नहीं हुई • क्लिक करें ↗</div>
+    </div>
+    <div class="gap-card" onclick="openBackupModal()">
+      <div class="kpi-label">📝 कस्टम नोट्स &amp; बैकअप</div>
+      <div class="kpi-value" style="color:var(--primary)">${withNotes}</div>
+      <div class="kpi-sub">सेव किए गए कस्टम रिमार्क • बैकअप लें ↗</div>
+    </div>
+  `;
+
+  const top10 = [...DEPT_STATS].sort((a,b)=>b.total-a.total).slice(0,10);
+  const maxT = top10[0]?.total || 1;
+  document.getElementById("top10-chart").innerHTML = `
+    <div class="bar-list" style="gap:11px;">
+      ${top10.map(d => `
+        <div style="cursor:pointer" onclick="jumpToDept(${d.idx})" title="क्लिक करके ${escHtml(d.en)} खोलें">
+          <div class="bar-row-lbl"><span><b>${escHtml(d.en)}</b></span><span><b>${d.total}</b> (सेतु:${d.hosted} | Redir:${d.redirect})</span></div>
+          <div class="bar-track" style="height:11px;display:flex;">
+            <div style="width:${(d.hosted/maxT*100).toFixed(1)}%;background:var(--emerald)"></div>
+            <div style="width:${(d.redirect/maxT*100).toFixed(1)}%;background:var(--indigo)"></div>
+          </div>
+        </div>
+      `).join("")}
+    </div>
+  `;
+
+  const lsgNo = SERVICES.filter(s=>s.lsg===0).length;
+  const sla0 = SERVICES.filter(s=>s.sla===0).length;
+  const slaLong = SERVICES.filter(s=>s.sla>=31).length;
+  const slaFast = SERVICES.filter(s=>s.sla>=1 && s.sla<=7).length;
+
+  document.getElementById("gap-analysis-grid").innerHTML = `
+    <div class="gap-card" onclick="jumpToAllFilter('ALL','0','ALL','ALL')">
+      <div class="kpi-label">LSG Act से बाहर (NO)</div>
+      <div class="kpi-value" style="color:var(--rose)">${lsgNo}</div>
+      <div class="kpi-sub">सेवाएं जो LSG Act में नहीं हैं • क्लिक करें ↗</div>
+    </div>
+    <div class="gap-card" onclick="jumpToAllFilter('ALL','ALL','0','ALL')">
+      <div class="kpi-label">0-दिन / बिना SLA</div>
+      <div class="kpi-value" style="color:var(--indigo)">${sla0}</div>
+      <div class="kpi-sub">Instant या बिना निश्चित SLA • क्लिक करें ↗</div>
+    </div>
+    <div class="gap-card" onclick="jumpToAllFilter('ALL','ALL','1-7','ALL')">
+      <div class="kpi-label">त्वरित सेवाएं (1–7 दिन)</div>
+      <div class="kpi-value" style="color:var(--emerald)">${slaFast}</div>
+      <div class="kpi-sub">7 दिन में निराकरण • क्लिक करें ↗</div>
+    </div>
+    <div class="gap-card" onclick="jumpToAllFilter('ALL','ALL','31+','ALL')">
+      <div class="kpi-label">लंबी अवधि (31+ दिन)</div>
+      <div class="kpi-value" style="color:var(--amber)">${slaLong}</div>
+      <div class="kpi-sub">अधिक समय वाली प्रक्रियाएं • क्लिक करें ↗</div>
+    </div>
+  `;
+
+  const opts = DEPT_STATS.slice().sort((a,b)=>b.total-a.total).map(d=>`<option value="${d.idx}">${escHtml(d.en)} (${d.total})</option>`).join("");
+  ["cmp-1","cmp-2","cmp-3"].forEach((id, i) => {
+    const el = document.getElementById(id);
+    const prev = el.value;
+    el.innerHTML = opts;
+    if(prev && DEPT_STATS[prev]) el.value = prev;
+    else if(top10[i]) el.value = top10[i].idx;
+  });
+  renderCompareTable();
+}
+
+function renderCompareTable(){
+  const ids = ["cmp-1","cmp-2","cmp-3"].map(id => Number(document.getElementById(id).value));
+  document.getElementById("compare-table-body").innerHTML = ids.map(id => {
+    const d = DEPT_STATS[id];
+    if(!d) return "";
+    return `<tr>
+      <td><b>${escHtml(d.en)}</b><div style="font-size:.71rem;color:var(--light)">${escHtml(d.hi)}</div></td>
+      <td><b>${d.total}</b></td>
+      <td><span class="badge badge-hosted">${d.hosted} (${(d.hosted/d.total*100).toFixed(0)}%)</span></td>
+      <td><span class="badge badge-redirect">${d.redirect} (${(d.redirect/d.total*100).toFixed(0)}%)</span></td>
+      <td><span class="badge badge-yes">${d.lsgYes} (${(d.lsgYes/d.total*100).toFixed(0)}%)</span></td>
+      <td style="color:var(--emerald);font-weight:700">${d.appYes}</td>
+      <td style="color:var(--rose);font-weight:700">${d.appNo}</td>
+      <td><b>${d.avgSla} दिन</b></td>
+    </tr>`;
+  }).join("");
+}
+
+function jumpToDept(idx){ switchTab("dept-explorer"); selectDept(idx); }
+function jumpToAllFilter(type, lsg, sla, rem="ALL"){
+  switchTab("all-services");
+  document.getElementById("all-search").value = "";
+  document.getElementById("all-dept-select").value = "ALL";
+  document.getElementById("all-type-select").value = type;
+  document.getElementById("all-lsg-select").value = lsg;
+  document.getElementById("all-sla-select").value = sla;
+  document.getElementById("all-remark-select").value = rem;
+  state.allPage = 1; renderAllTable();
+}
+
+// CSV Export WITH REMARK COLUMNS
+function downloadCSV(rows, filename){
+  const esc = v => `"${String(v??"").replace(/"/g,'""')}"`;
+  const header = ["Cr","Department_EN","Department_HI","Service_Name_EN","Service_Name_HI","Service_Type","SLA_Days","LSG_Act","Application_Status","Remark","Portal_Link"];
+  const csv = [header.join(","), ...rows.map(s => {
+    const r = getRemark(s.cr);
+    return [
+      s.cr, esc(s.dept), esc(s.deptHi), esc(s.name), esc(s.nameHi),
+      s.type===0?"सेवा सेतु पोर्टल":"Redirect", s.sla, s.lsg===1?"YES":"NO",
+      esc(r.s), esc(r.n), esc(s.url)
+    ].join(",");
+  })].join("\n");
+  const blob = new Blob(["\uFEFF"+csv], {type:"text/csv;charset=utf-8;"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+}
+function exportDeptCSV(){
+  const name = state.selectedDept==="ALL" ? "all_departments" : DEPTS[state.selectedDept][0].toLowerCase().replace(/[^a-z0-9]+/g,"_");
+  downloadCSV(getDeptFilteredServices(), `sewa_setu_${name}_with_remarks.csv`);
+}
+
+// BACKUP & RESTORE (.JSON)
+function openBackupModal(){
+  const remKeys = Object.keys(REMARKS).length;
+  const appYes = Object.values(REMARKS).filter(r=>r.s==="आवेदन आ रहे हैं").length;
+  const appNo = Object.values(REMARKS).filter(r=>r.s==="आवेदन नहीं आ रहे हैं").length;
+  document.getElementById("backup-stats-box").innerHTML = `
+    <b>वर्तमान स्थिति:</b> रिमार्क दर्ज: <b>${remKeys}</b> (✅ ${appYes} | ❌ ${appNo}) • ⭐ Pinned: <b>${PINS.size}</b><br>
+    <b>सेव मोड:</b> ${state.autoSave?"🔄 ऑटो सेव चालू":"⏸️ मैन्युअल सेव मोड"} • अंतिम सेव: <b>${state.lastSaved || "—"}</b>
+  `;
+  document.getElementById("backup-modal").classList.add("open");
+}
+
+function downloadBackupJSON(){
+  const payload = {
+    app: "CG_Sewa_Setu_Dashboard",
+    backupAt: new Date().toISOString(),
+    remarks: REMARKS,
+    pins: [...PINS],
+    theme: state.theme,
+    lang: state.lang
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], {type:"application/json;charset=utf-8;"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `sewa_setu_backup_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  showToast("बैकअप फाइल डाउनलोड हो गई!");
+}
+
+document.getElementById("restore-file-input").addEventListener("change", e => {
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if(!data || typeof data !== "object" || (!data.remarks && !data.pins)){
+        showToast("अमान्य बैकअप फाइल!"); return;
+      }
+      if(data.remarks && typeof data.remarks === "object") REMARKS = data.remarks;
+      if(Array.isArray(data.pins)) PINS = new Set(data.pins);
+      persistToStorage();
+      recomputeStats(); renderGlobalKPIs(); renderDeptDetail(); renderDeptTable();
+      renderAllTable(); renderPortalDetail(); renderAnalyticsAndCompare();
+      closeModal("backup-modal");
+      e.target.value = "";
+      showToast(`रिस्टोर सफल! (${Object.keys(REMARKS).length} रिमार्क, ${PINS.size} Pinned)`);
+    } catch {
+      showToast("JSON फाइल पढ़ने में त्रुटि!");
+    }
+  };
+  reader.readAsText(file, "UTF-8");
+});
+
+function clearAllRemarks(){
+  if(!confirm("क्या आप वाकई सभी सेवाओं के दर्ज रिमार्क हटाना चाहते हैं? पहले बैकअप डाउनलोड करना सुरक्षित रहेगा।")) return;
+  REMARKS = {};
+  persistToStorage();
+  recomputeStats(); renderDeptDetail(); renderDeptTable(); renderAllTable(); renderPortalDetail(); renderAnalyticsAndCompare();
+  closeModal("backup-modal");
+  showToast("सभी रिमार्क साफ कर दिए गए हैं");
+}
+
+// Live CSV Upload Parser
+function parseCSV(text){
+  const rows = []; let row = [], cell = "", inQ = false;
+  for(let i=0;i<text.length;i++){
+    const ch = text[i], next = text[i+1];
+    if(inQ){
+      if(ch==='"' && next==='"'){ cell+='"'; i++; }
+      else if(ch==='"') inQ = false;
+      else cell += ch;
+    } else {
+      if(ch==='"') inQ = true;
+      else if(ch===','){ row.push(cell.trim()); cell=""; }
+      else if(ch==='\n' || ch==='\r'){
+        if(ch==='\r' && next==='\n') i++;
+        row.push(cell.trim());
+        if(row.some(x=>x!=="")) rows.push(row);
+        row=[]; cell="";
+      } else cell += ch;
+    }
+  }
+  if(cell || row.length){ row.push(cell.trim()); rows.push(row); }
+  return rows;
+}
+
+document.getElementById("csv-file-input").addEventListener("change", e => {
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const rows = parseCSV(ev.target.result);
+    if(rows.length < 2){ showToast("अमान्य CSV फाइल"); return; }
+    const hdr = rows[0].map(h => h.toUpperCase());
+    const iDept = hdr.findIndex(h=>(h.includes("DEPARTMENT_NAME") && !h.includes("LOCAL")) || h==="DEPARTMENT_EN");
+    const iDeptHi = hdr.findIndex(h=>h.includes("DEPARTMENT_NAME_LOCAL") || h==="DEPARTMENT_HI");
+    const iHi = hdr.findIndex(h=>h.includes("SERVICE_NAME_HI"));
+    const iEn = hdr.findIndex(h=>h.includes("SERVICE_NAME_ENGLISH") || h==="SERVICE_NAME_EN");
+    const iLink = hdr.findIndex(h=>h.includes("REDIRECT_LINK") || h==="PORTAL_LINK");
+    const iSla = hdr.findIndex(h=>h.includes("SLA"));
+    const iLsg = hdr.findIndex(h=>h.includes("LSG"));
+    const iType = hdr.findIndex(h=>h.includes("SERVICE_TYPE"));
+    const iAppSt = hdr.findIndex(h=>h.includes("APPLICATION_STATUS"));
+    const iRem = hdr.findIndex(h=>h==="REMARK");
+    if(iDept===-1 || iEn===-1){ showToast("CSV हेडर मेल नहीं खा रहे"); return; }
+
+    const deptMap = {}; const newDepts = []; const newSvcs = [];
+    rows.slice(1).forEach((r, idx) => {
+      const dEn = (r[iDept]||"").trim(); if(!dEn) return;
+      const dHi = (r[iDeptHi]||dEn).trim();
+      if(!(dEn in deptMap)){ deptMap[dEn] = newDepts.length; newDepts.push([dEn, dHi]); }
+      const typeStr = (r[iType]||"").toLowerCase();
+      const type = typeStr.includes("redirect") ? 1 : 0;
+      const url = type === 0 ? SEWA_SETU_URL : ((r[iLink]||"").trim());
+      const cr = idx + 1;
+      newSvcs.push({
+        cr, d: deptMap[dEn], dept: dEn, deptHi: dHi,
+        name: r[iEn]||"", nameHi: iHi!==-1 ? (r[iHi]||"") : "",
+        sla: parseInt(r[iSla]||"0", 10) || 0,
+        lsg: (r[iLsg]||"").toUpperCase()==="YES" ? 1 : 0,
+        type, url
+      });
+      if(iAppSt!==-1 || iRem!==-1){
+        const st = iAppSt!==-1 ? (r[iAppSt]||"").trim() : "";
+        const nt = iRem!==-1 ? (r[iRem]||"").trim() : "";
+        if(st || nt) REMARKS[cr] = { s:st, n:nt };
+      }
+    });
+    if(state.autoSave) persistToStorage();
+    else { DIRTY_SET.add(0); updateSaveUI(); }
+    DEPTS = newDepts; SERVICES = newSvcs;
+    state.selectedDept = "ALL"; state.selectedPortal = "";
+    recomputeStats(); renderGlobalKPIs(); renderDeptList(); renderDeptDetail();
+    initAllTabFilters(); renderAllTable(); renderPortalList(); renderAnalyticsAndCompare();
+    closeModal("upload-modal");
+    showToast(`सफलतापूर्वक ${SERVICES.length} सेवाएं लोड हुईं!`);
+  };
+  reader.readAsText(file, "UTF-8");
+});
+
+// Theme & Language & Global Search
+function applyTheme(){
+  document.documentElement.setAttribute("data-theme", state.theme);
+  document.getElementById("btn-theme-toggle").textContent = state.theme === "dark" ? "☀️" : "🌙";
+}
+function updateLangBtn(){
+  const map = { both:"🌐 दोनों", hi:"🌐 हिंदी", en:"🌐 English" };
+  document.getElementById("btn-lang-toggle").textContent = map[state.lang];
+}
+
+document.getElementById("btn-theme-toggle").addEventListener("click", () => {
+  state.theme = state.theme === "dark" ? "light" : "dark";
+  localStorage.setItem("sewasetu_theme", state.theme);
+  applyTheme();
+});
+document.getElementById("btn-lang-toggle").addEventListener("click", () => {
+  state.lang = state.lang==="both" ? "hi" : state.lang==="hi" ? "en" : "both";
+  localStorage.setItem("sewasetu_lang", state.lang);
+  updateLangBtn(); renderDeptList(); renderDeptTable(); renderAllTable(); renderPortalDetail();
+});
+document.getElementById("btn-autosave-toggle").addEventListener("click", toggleAutoSave);
+document.getElementById("btn-manual-save").addEventListener("click", manualSave);
+document.getElementById("btn-upload-modal").addEventListener("click", () => document.getElementById("upload-modal").classList.add("open"));
+document.getElementById("btn-backup-modal").addEventListener("click", openBackupModal);
+document.getElementById("global-quick-search").addEventListener("input", e => {
+  const val = e.target.value;
+  if(state.activeTab !== "all-services") switchTab("all-services");
+  document.getElementById("all-search").value = val;
+  state.allPage = 1; renderAllTable();
+});
+
+// Listeners
+document.querySelectorAll(".nav-tab").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
+document.getElementById("dept-search").addEventListener("input", e => { state.deptSearch = e.target.value; renderDeptList(); });
+document.getElementById("portal-search").addEventListener("input", e => { state.portalSearch = e.target.value; renderPortalList(); });
+document.getElementById("sort-count").addEventListener("click", () => {
+  state.deptSort="count"; document.getElementById("sort-count").classList.add("active"); document.getElementById("sort-alpha").classList.remove("active"); renderDeptList();
+});
+document.getElementById("sort-alpha").addEventListener("click", () => {
+  state.deptSort="alpha"; document.getElementById("sort-alpha").classList.add("active"); document.getElementById("sort-count").classList.remove("active"); renderDeptList();
+});
+document.getElementById("dept-svc-search").addEventListener("input", e => { state.dSvcSearch = e.target.value; state.dPage = 1; renderDeptTable(); });
+document.getElementById("dept-sla-filter").addEventListener("change", e => { state.dSla = e.target.value; state.dPage = 1; renderDeptTable(); });
+document.getElementById("dept-remark-filter").addEventListener("change", e => { state.dRemark = e.target.value; state.dPage = 1; renderDeptTable(); });
+document.querySelectorAll("[data-dfilter]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("[data-dfilter]").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    state.dFilter = btn.dataset.dfilter; state.dPage = 1; renderDeptTable();
+  });
+});
+["all-search","all-dept-select","all-type-select","all-lsg-select","all-sla-select","all-remark-select"].forEach(id => {
+  document.getElementById(id).addEventListener(id==="all-search"?"input":"change", () => { state.allPage = 1; renderAllTable(); });
+});
+document.getElementById("all-pinned-btn").addEventListener("click", function(){
+  state.allOnlyPinned = !state.allOnlyPinned;
+  this.classList.toggle("btn-primary", state.allOnlyPinned);
+  state.allPage = 1; renderAllTable();
+});
+document.getElementById("export-all-csv").addEventListener("click", () => downloadCSV(getAllFiltered(), "sewa_setu_filtered_with_remarks.csv"));
+["cmp-1","cmp-2","cmp-3"].forEach(id => document.getElementById(id).addEventListener("change", renderCompareTable));
+
+if(location.hash.startsWith("#dept=")){
+  const idx = Number(location.hash.replace("#dept=",""));
+  if(!Number.isNaN(idx) && DEPTS[idx]) state.selectedDept = idx;
+}
+
+// Init
+applyTheme();
+updateLangBtn();
+updateSaveUI();
+recomputeStats();
+renderGlobalKPIs();
+renderDeptList();
+renderDeptDetail();
+initAllTabFilters();
+renderAllTable();
+renderPortalList();
+renderAnalyticsAndCompare();
+</script>
+</body>
+</html>
